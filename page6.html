@@ -66,6 +66,17 @@
     .title-halo {
       text-shadow: 0 1px 10px rgba(250, 244, 235, 0.96), 0 0 18px rgba(242, 231, 215, 0.9);
     }
+
+    /* 單獨開啟 page6.html 時的備援提示窗 */
+    #standalone-rsvp-modal {
+      display: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    #standalone-rsvp-modal.show {
+      display: flex;
+      opacity: 1;
+    }
   </style>
 </head>
 <body>
@@ -79,17 +90,15 @@
     <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
       <img id="rsvp-bg-img" src="" alt="新人幸福合影"
         class="w-full h-full object-cover object-center opacity-88" />
-      <!-- 上下柔和漸層淡化：上方微柔化襯托標題，下半部漸層淡化襯托按鈕與底部花草 -->
       <div class="absolute inset-0"
         style="background: linear-gradient(180deg, rgba(242, 231, 215, 0.72) 0%, rgba(242, 231, 215, 0.14) 22%, rgba(242, 231, 215, 0.08) 48%, rgba(238, 224, 204, 0.52) 72%, rgba(235, 219, 196, 0.86) 100%);">
       </div>
-      <!-- 左右邊緣微幅柔化融入畫布邊框 -->
       <div class="absolute inset-0"
         style="background: linear-gradient(90deg, rgba(239, 226, 207, 0.45) 0%, rgba(239, 226, 207, 0) 10%, rgba(239, 226, 207, 0) 90%, rgba(239, 226, 207, 0.45) 100%);">
       </div>
     </div>
 
-    <!-- 頂部 6 格播放進度條 -->
+    <!-- 頂部 6 格播放進度條（若由 index.html 外層載入會自動隱藏，改用外層統一進度條） -->
     <div id="story-progress-bars" class="absolute top-2 inset-x-4 z-40 flex gap-1.5">
       <div class="h-[2.5px] flex-1 bg-[#B89356]/35 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div>
       <div class="h-[2.5px] flex-1 bg-[#B89356]/35 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div>
@@ -99,8 +108,8 @@
       <div class="h-[2.5px] flex-1 bg-[#B89356]/35 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div>
     </div>
 
-    <!-- 右上角控制列 -->
-    <div class="absolute top-5 right-4 z-40 flex items-center gap-2">
+    <!-- 右上角控制列（若由 index.html 外層載入會自動隱藏，改用外層常駐音樂控制） -->
+    <div id="subpage-top-controls" class="absolute top-5 right-4 z-40 flex items-center gap-2">
       <button id="autoplay-toggle-btn" onclick="toggleAutoPlay()" title="切換自動播放／手動模式"
         class="px-2.5 h-8 rounded-full bg-[#F3E8D8]/92 backdrop-blur-sm border border-[#B89356] shadow-sm flex items-center gap-1 text-[11px] text-[#7A1C24] hover:scale-105 transition">
         <span id="autoplay-icon">⏸</span>
@@ -184,14 +193,13 @@
            ================================================================= -->
       <div class="relative flex-1 w-full flex flex-col justify-end px-5 pb-3">
 
-        <!-- 右側水墨淡金色大囍字（位於滿版照片上方、實心訊息卡右後方） -->
+        <!-- 右側水墨淡金色大囍字 -->
         <div class="xi-side-big"
           style="position:absolute; right:-24px; bottom:18px; font-size:165px; line-height:1; font-weight:bold; color:rgba(138,104,52,0.22); z-index:10;"
           aria-hidden="true">囍</div>
 
         <!-- 1. 【小巧訊息欄：100% 實心不透明奶油白紙質卡片】 -->
         <div class="relative w-[90%] mx-auto z-20">
-          <!-- 左上方傾斜 15 度奶茶金色圓形「囍」字呼吸徽章 -->
           <svg class="xi-badge-tilt absolute -left-3 -top-5 w-[48px] h-[48px] opacity-95 z-30"
             viewBox="0 0 72 72" fill="none" aria-label="RSVP奶茶金囍字徽章">
             <circle cx="36" cy="36" r="30.5" fill="#EAD7C0" fill-opacity=".98" stroke="#A6845C" stroke-width="1.6"/>
@@ -199,7 +207,6 @@
             <text x="36" y="45" text-anchor="middle" font-size="27" font-weight="bold" fill="#7D5A38">囍</text>
           </svg>
 
-          <!-- 訊息卡右上小花枝＋粉色花瓣點綴 -->
           <svg class="botanical-art absolute -right-2 -top-4 w-10 h-10 opacity-95 z-30" style="animation-delay: -1.1s;" viewBox="0 0 60 60" fill="none">
             <path d="M48 52 C42 36, 32 24, 16 12" stroke="#7A8768" stroke-width="1.2" stroke-linecap="round"/>
             <path d="M38 36 C50 32, 50 22, 36 26Z" fill="#AEB89C" fill-opacity=".65" stroke="#7A8768" stroke-width=".85"/>
@@ -209,7 +216,6 @@
             <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#F7CBD3" stroke="#D48E9D" stroke-width="0.95"/>
           </svg>
 
-          <!-- 訊息卡左下粉藍與純白花瓣點綴 -->
           <svg class="floating-petal absolute -left-2 -bottom-2 w-4 h-4 opacity-95 z-30" style="animation-delay: -0.7s;" viewBox="0 0 36 36" fill="none">
             <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#B8D4E8" stroke="#89B4D4" stroke-width="1"/>
           </svg>
@@ -217,7 +223,6 @@
             <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#FFFDF9" stroke="#D8C8B4" stroke-width="1"/>
           </svg>
 
-          <!-- 不透明實心奶油白紙質訊息卡片（bg-[#FAF4EB] 無透明） -->
           <div class="relative py-3 px-4 bg-[#FAF4EB] border border-[#B89356] rounded-2xl shadow-xl z-20">
             <div class="flex flex-col items-center mb-1">
               <span class="font-hand-en text-base text-[#8A6834] leading-none">We Tie The Knot</span>
@@ -236,7 +241,6 @@
 
         <!-- 2. 【獨立在訊息欄下方的「是否參加」按鈕區】 -->
         <div class="relative mt-3.5 flex flex-col items-center justify-center gap-2 z-20">
-          <!-- 互動警訊提示框（按「否」時於按鈕上方跳出，同樣實心不透明） -->
           <div id="rsvp-warning-box" class="hidden w-[90%] mb-0.5 px-3 py-1.5 rounded-xl bg-[#FAF4EB] border border-[#7A1C24]/55 text-[#7A1C24] text-[11px] font-bold tracking-wider shadow-md animate-bounce"></div>
 
           <button id="btn-yes" onclick="handleYesClick()"
@@ -253,9 +257,8 @@
 
       </div>
 
-      <!-- 底部左右手繪花草與粉色、杏色、粉藍花瓣裝飾（z-30） -->
+      <!-- 底部左右手繪花草與粉色、杏色、粉藍花瓣裝飾 -->
       <div class="absolute bottom-[46px] left-0 right-0 h-[76px] pointer-events-none z-30">
-        <!-- 左側三株放射小草＋杏色花枝組 -->
         <svg class="botanical-art absolute left-0 bottom-0 w-16 h-14 opacity-95" style="animation-delay: -1.2s;" viewBox="0 0 64 56" fill="none">
           <path d="M24 46 C20 32,14 22,8 14" stroke="#7A8768" stroke-width="1.25" stroke-linecap="round"/>
           <path d="M32 46 C32 28,34 18,38 8" stroke="#8C997A" stroke-width="1.25" stroke-linecap="round"/>
@@ -269,7 +272,6 @@
           <circle cx="16" cy="12" r="3.5" fill="#F8C8A8" stroke="#D9946A" stroke-width=".85"/>
         </svg>
 
-        <!-- 底部偏右粉色、杏色與粉藍花瓣點綴 -->
         <svg class="floating-petal absolute right-28 bottom-1.5 w-4 h-4 opacity-95" style="animation-delay: -1.4s;" viewBox="0 0 36 36" fill="none">
           <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#FAD6BE" stroke="#D9946A" stroke-width="0.9"/>
         </svg>
@@ -280,7 +282,6 @@
           <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#E2EFF8" stroke="#9EC2DC" stroke-width="1"/>
         </svg>
 
-        <!-- 右側枝葉 -->
         <svg class="botanical-art absolute -right-1 bottom-2 w-[104px] h-[68px] opacity-95" style="animation-delay: -1.7s;" viewBox="0 0 115 90" fill="none">
           <path d="M105 83 C91 65,78 46,61 13" stroke="#7F8D70" stroke-width="1.35" stroke-linecap="round"/>
           <path d="M92 66 C107 61,109 49,95 53 C89 56,88 62,92 66Z" fill="#A8B49A" fill-opacity=".65" stroke="#7A8768" stroke-width="1"/>
@@ -305,15 +306,48 @@
     <footer class="py-1 text-center z-20 title-halo">
       <span class="font-en text-[11px] font-semibold tracking-[0.3em] text-[#7A1C24]">FOREVER &amp; ALWAYS</span>
     </footer>
+
+    <!-- 單獨開啟 page6.html 時的備援提示窗 -->
+    <div id="standalone-rsvp-modal" onclick="closeStandaloneRsvpModal()"
+      class="fixed inset-0 z-50 bg-black/65 items-center justify-center p-5 cursor-pointer">
+      <div onclick="event.stopPropagation()"
+        class="w-full max-w-[340px] rounded-2xl bg-[#FAF4EB] border-2 border-[#B89356] shadow-2xl p-6 text-center cursor-default">
+        <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-[#7A1C24] text-[#F3E8D8] flex items-center justify-center text-xl font-bold shadow">
+          囍
+        </div>
+        <p class="font-hand-en text-2xl text-[#8A6834] mb-1">Can't Wait to See You</p>
+        <h3 class="text-lg font-bold text-[#3E3227] tracking-[0.12em] leading-relaxed">
+          就知道你最棒了，我們婚禮見！
+        </h3>
+        <button onclick="closeStandaloneRsvpModal()"
+          class="mt-5 w-full py-2.5 rounded-full bg-[#7A1C24] text-[#F3E8D8] text-sm tracking-[0.2em] shadow hover:bg-[#9E2A35] transition">
+          知道了
+        </button>
+      </div>
+    </div>
   </main>
 
   <script>
+    // 若由 index.html 外層框架載入，將換頁與計時器交由外層統一控制，音樂永遠不中斷
+    const isEmbedded = (window.parent && window.parent !== window);
+    if (isEmbedded) {
+      window.addEventListener("DOMContentLoaded", () => {
+        const bar = document.getElementById("story-progress-bars");
+        if (bar) bar.style.display = "none";
+        const topCtrl = document.getElementById("subpage-top-controls");
+        if (topCtrl) topCtrl.style.display = "none";
+        const audio = document.getElementById("bgm-audio");
+        if (audio) { audio.pause(); audio.src = ""; }
+      });
+    }
+
     let currentSlide = 5;
     const totalSlides = 6;
     let isAutoPlaying = true;
     let progressTimer = null;
     let progressValue = 0;
-    const SLIDE_DURATION = 15000;
+    // 每頁換頁秒數為 10 秒（10000 毫秒）
+    const SLIDE_DURATION = 10000;
     let isMusicPlaying = false;
     let noClickCount = 0;
 
@@ -328,8 +362,6 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       const cfg = typeof WEDDING_CONFIG !== "undefined" ? WEDDING_CONFIG : {};
-      const audio = document.getElementById("bgm-audio");
-      if (cfg.BGM_URL) audio.src = cfg.BGM_URL;
 
       // 綁定滿版背景新人照片（優先讀取 rsvpPhoto，其次 coverPhoto 或 galleryPhotos[0]）
       const bgImg = document.getElementById("rsvp-bg-img");
@@ -346,19 +378,27 @@
         document.getElementById("rsvp-couple-sign").textContent = `${cfg.groomEnName} & ${cfg.brideEnName}`;
       }
 
-      setupTouchSwipe();
-      updateProgressBars(0);
-      restoreMusicState();
+      if (!isEmbedded) {
+        const audio = document.getElementById("bgm-audio");
+        if (cfg.BGM_URL) audio.src = cfg.BGM_URL;
 
-      if (sessionStorage.getItem("wedding_autoplay") !== "false") {
-        startAutoPlay();
-      } else {
-        pauseAutoPlay();
+        updateProgressBars(0);
+        restoreMusicState();
+
+        if (sessionStorage.getItem("wedding_autoplay") !== "false") {
+          startAutoPlay();
+        } else {
+          pauseAutoPlay();
+        }
       }
     });
 
     function handleNoClick() {
-      pauseAutoPlay();
+      if (isEmbedded && typeof window.parent.pauseAutoPlay === "function") {
+        window.parent.pauseAutoPlay();
+      } else {
+        pauseAutoPlay();
+      }
       noClickCount++;
       const btnYes = document.getElementById("btn-yes");
       const btnNo = document.getElementById("btn-no");
@@ -391,14 +431,25 @@
       }
     }
 
+    // 點擊「是，我一定出席！」：不連外部網址，直接跳出「就知道你最棒了，我們婚禮見！」
     function handleYesClick() {
-      pauseAutoPlay();
-      if (typeof WEDDING_CONFIG !== "undefined" && WEDDING_CONFIG.GOOGLE_FORM_URL) {
-        window.open(WEDDING_CONFIG.GOOGLE_FORM_URL, "_blank");
+      if (isEmbedded && typeof window.parent.showRsvpGreeting === "function") {
+        window.parent.showRsvpGreeting();
+      } else {
+        pauseAutoPlay();
+        const modal = document.getElementById("standalone-rsvp-modal");
+        if (modal) modal.classList.add("show");
+        else alert("就知道你最棒了，我們婚禮見！");
       }
     }
 
+    function closeStandaloneRsvpModal() {
+      const modal = document.getElementById("standalone-rsvp-modal");
+      if (modal) modal.classList.remove("show");
+    }
+
     function startAutoPlay() {
+      if (isEmbedded) return;
       isAutoPlaying = true;
       sessionStorage.setItem("wedding_autoplay", "true");
       updateAutoPlayUI();
@@ -418,6 +469,7 @@
     }
 
     function pauseAutoPlay() {
+      if (isEmbedded) return;
       isAutoPlaying = false;
       sessionStorage.setItem("wedding_autoplay", "false");
       clearInterval(progressTimer);
@@ -425,13 +477,19 @@
     }
 
     function toggleAutoPlay() {
+      if (isEmbedded && typeof window.parent.toggleAutoPlay === "function") {
+        window.parent.toggleAutoPlay();
+        return;
+      }
       if (isAutoPlaying) pauseAutoPlay();
       else startAutoPlay();
     }
 
     function updateAutoPlayUI() {
-      document.getElementById("autoplay-icon").textContent = isAutoPlaying ? "⏸" : "▶";
-      document.getElementById("autoplay-label").textContent = isAutoPlaying ? "自動播放中" : "手動模式";
+      const icon = document.getElementById("autoplay-icon");
+      const label = document.getElementById("autoplay-label");
+      if (icon) icon.textContent = isAutoPlaying ? "⏸" : "▶";
+      if (label) label.textContent = isAutoPlaying ? "自動播放中" : "手動模式";
     }
 
     function updateProgressBars(currentPct) {
@@ -444,6 +502,10 @@
     }
 
     function goToSlide(index, manual = false) {
+      if (isEmbedded && typeof window.parent.goToSlide === "function") {
+        window.parent.goToSlide(index, manual);
+        return;
+      }
       if (index < 0 || index >= totalSlides) return;
       if (manual) pauseAutoPlay();
       saveMusicState();
@@ -453,27 +515,19 @@
     }
 
     function nextSlide(manual = false) {
+      if (isEmbedded && typeof window.parent.nextSlide === "function") {
+        window.parent.nextSlide(manual);
+        return;
+      }
       if (currentSlide < totalSlides - 1) goToSlide(currentSlide + 1, manual);
     }
 
     function prevSlide(manual = false) {
+      if (isEmbedded && typeof window.parent.prevSlide === "function") {
+        window.parent.prevSlide(manual);
+        return;
+      }
       if (currentSlide > 0) goToSlide(currentSlide - 1, manual);
-    }
-
-    function setupTouchSwipe() {
-      const stage = document.getElementById("touch-stage");
-      let startY = 0;
-      stage.addEventListener("touchstart", e => {
-        startY = e.touches[0].clientY;
-      }, { passive: true });
-
-      stage.addEventListener("touchend", e => {
-        const diffY = startY - e.changedTouches[0].clientY;
-        if (Math.abs(diffY) > 45) {
-          if (diffY > 0) nextSlide(true);
-          else prevSlide(true);
-        }
-      }, { passive: true });
     }
 
     function saveMusicState() {
@@ -485,6 +539,7 @@
     }
 
     function restoreMusicState() {
+      if (isEmbedded) return;
       if (sessionStorage.getItem("wedding_music") === "true") {
         const audio = document.getElementById("bgm-audio");
         const savedTime = parseFloat(sessionStorage.getItem("wedding_music_time") || "0");
@@ -494,24 +549,33 @@
     }
 
     function playMusic() {
+      if (isEmbedded && typeof window.parent.playMusic === "function") {
+        window.parent.playMusic();
+        return;
+      }
       const audio = document.getElementById("bgm-audio");
       const icon = document.getElementById("music-icon");
-      if (!audio.src) return;
+      if (!audio || !audio.src) return;
       audio.play().then(() => {
         isMusicPlaying = true;
         sessionStorage.setItem("wedding_music", "true");
-        icon.classList.add("music-spinning");
+        if (icon) icon.classList.add("music-spinning");
       }).catch(() => {});
     }
 
     function toggleMusic() {
+      if (isEmbedded && typeof window.parent.toggleMusic === "function") {
+        window.parent.toggleMusic();
+        return;
+      }
       const audio = document.getElementById("bgm-audio");
       const icon = document.getElementById("music-icon");
+      if (!audio) return;
       if (isMusicPlaying) {
         audio.pause();
         isMusicPlaying = false;
         sessionStorage.setItem("wedding_music", "false");
-        icon.classList.remove("music-spinning");
+        if (icon) icon.classList.remove("music-spinning");
       } else {
         playMusic();
       }

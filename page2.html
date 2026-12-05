@@ -19,9 +19,7 @@ body,h1,h2,h3,p,span,button,div {
   font-family:'Cormorant Garamond',serif!important;
 }
 
-/* =========================================================
-   【修改點 1】新增單頁上下捲動容器樣式（滑動只捲動畫面，不換頁）
-   ========================================================= */
+/* 單頁上下捲動容器樣式（滑動只捲動畫面，不換頁） */
 .page-scroll-container {
   height: 100vh;
   height: 100dvh;
@@ -40,7 +38,6 @@ body,h1,h2,h3,p,span,button,div {
 .page-scroll-container::-webkit-scrollbar-track {
   background: transparent;
 }
-/* ========================================================= */
 
 .botanical-art {
   pointer-events:none;
@@ -112,16 +109,12 @@ body,h1,h2,h3,p,span,button,div {
 
 <audio id="bgm-audio" loop preload="auto"></audio>
 
-<!-- =========================================================
-     【修改點 2】將 min-h-screen overflow-hidden 改為 page-scroll-container
-     並在內部加上一層 min-h-full flex flex-col overflow-x-hidden 包住內容
-     ========================================================= -->
 <main id="touch-stage"
 class="page-scroll-container relative w-full max-w-[440px] paper-texture shadow-2xl border-x border-[#B89356]/45">
 
 <div class="relative w-full min-h-full flex flex-col overflow-x-hidden">
 
-<!-- 【修改點 3】頂部 6 格進度條改用 sticky top-2 mx-4，捲動時保持貼頂 -->
+<!-- 頂部 6 格進度條（若由 index.html 外層載入會自動隱藏，改用外層統一進度條） -->
 <div id="story-progress-bars"
 class="sticky top-2 mx-4 z-40 flex gap-1.5">
   <div class="h-[2.5px] flex-1 bg-[#B89356]/30 rounded-full overflow-hidden">
@@ -144,8 +137,8 @@ class="sticky top-2 mx-4 z-40 flex gap-1.5">
   </div>
 </div>
 
-<!-- 右上角控制 -->
-<div class="absolute top-5 right-4 z-40 flex items-center gap-2">
+<!-- 右上角控制（若由 index.html 外層載入會自動隱藏，改用外層常駐音樂控制） -->
+<div id="subpage-top-controls" class="absolute top-5 right-4 z-40 flex items-center gap-2">
   <button id="autoplay-toggle-btn"
   onclick="toggleAutoPlay()"
   class="px-2.5 h-8 rounded-full bg-[#F3E8D8]/90 border border-[#B89356] shadow-sm flex items-center gap-1 text-[11px] text-[#7A1C24]">
@@ -284,7 +277,7 @@ class="relative flex-1 flex flex-col px-4 pt-0.5 pb-3">
 
   <!-- 愛情故事文字卡片 -->
   <div class="relative mt-1 mb-6 px-0.5 z-20">
-    <div class="rounded-xl border border-[#A6865B]/85 px-3.5 py-2.5 shadow-sm space-y-2 text-left"
+    <div id="p2-stories-list" class="rounded-xl border border-[#A6865B]/85 px-3.5 py-2.5 shadow-sm space-y-2 text-left"
     style="background:linear-gradient(160deg,#DFCBB2 0%,#D3BA9B 100%);">
 
       <div class="flex items-start gap-2">
@@ -421,7 +414,7 @@ class="relative flex-1 flex flex-col px-4 pt-0.5 pb-3">
     </svg>
   </div>
 
-  <!-- 底部按鈕 -->
+  <!-- 底部按鈕（無論自動或手動點擊，音樂都由外層持續播放不中斷） -->
   <div class="pt-1 mt-auto pb-1 flex items-center gap-3 z-20">
     <button onclick="prevSlide(false)"
     class="px-5 py-2 rounded-full border border-[#B89356] text-[#7A1C24] text-xs tracking-[0.2em] bg-[#F3E8D8]/85 hover:bg-[#EADCC8] transition">
@@ -469,6 +462,19 @@ class="fixed inset-0 z-50 bg-black/80 flex-col items-center justify-center p-4 c
 </main>
 
 <script>
+// 若由 index.html 外層框架載入，將換頁與計時器交由外層統一控制，音樂永遠不中斷
+const isEmbedded = (window.parent && window.parent !== window);
+if (isEmbedded) {
+  window.addEventListener("DOMContentLoaded", () => {
+    const bar = document.getElementById("story-progress-bars");
+    if (bar) bar.style.display = "none";
+    const topCtrl = document.getElementById("subpage-top-controls");
+    if (topCtrl) topCtrl.style.display = "none";
+    const audio = document.getElementById("bgm-audio");
+    if (audio) { audio.pause(); audio.src = ""; }
+  });
+}
+
 let currentSlide = 1;
 const totalSlides = 6;
 
@@ -476,7 +482,8 @@ let isAutoPlaying = true;
 let progressTimer = null;
 let progressValue = 0;
 
-const SLIDE_DURATION = 15000;
+// 每頁換頁秒數為 10 秒（10000 毫秒）
+const SLIDE_DURATION = 10000;
 let isMusicPlaying = false;
 
 const PAGE_ROUTES = [
@@ -494,23 +501,28 @@ window.addEventListener("DOMContentLoaded", () => {
   if (cfg.storyPhoto1) document.getElementById("p2-photo1").src = cfg.storyPhoto1;
   if (cfg.storyPhoto2) document.getElementById("p2-photo2").src = cfg.storyPhoto2;
 
-  const audio = document.getElementById("bgm-audio");
-  if (cfg.BGM_URL) audio.src = cfg.BGM_URL;
+  if (!isEmbedded) {
+    const audio = document.getElementById("bgm-audio");
+    if (cfg.BGM_URL) audio.src = cfg.BGM_URL;
 
-  /* 【修改點 4】已移除 setupTouchSwipe()，上下滑動只會自然捲動頁面、不會誤換頁 */
-  updateProgressBars(0);
-  restoreMusicState();
+    updateProgressBars(0);
+    restoreMusicState();
 
-  if (sessionStorage.getItem("wedding_autoplay") !== "false") {
-    startAutoPlay();
-  } else {
-    pauseAutoPlay();
+    if (sessionStorage.getItem("wedding_autoplay") !== "false") {
+      startAutoPlay();
+    } else {
+      pauseAutoPlay();
+    }
   }
 });
 
 function openPhotoLightbox(url, caption = "") {
   if (!url) return;
-  pauseAutoPlay();
+  if (isEmbedded && typeof window.parent.pauseAutoPlay === "function") {
+    window.parent.pauseAutoPlay();
+  } else {
+    pauseAutoPlay();
+  }
   const lb = document.getElementById("photo-lightbox");
   document.getElementById("lightbox-img").src = url;
   document.getElementById("lightbox-caption").textContent = caption || "點擊空白處關閉";
@@ -522,6 +534,7 @@ function closePhotoLightbox() {
 }
 
 function startAutoPlay() {
+  if (isEmbedded) return;
   isAutoPlaying = true;
   sessionStorage.setItem("wedding_autoplay", "true");
   updateAutoPlayUI();
@@ -543,6 +556,7 @@ function startAutoPlay() {
 }
 
 function pauseAutoPlay() {
+  if (isEmbedded) return;
   isAutoPlaying = false;
   sessionStorage.setItem("wedding_autoplay", "false");
   clearInterval(progressTimer);
@@ -550,6 +564,10 @@ function pauseAutoPlay() {
 }
 
 function toggleAutoPlay() {
+  if (isEmbedded && typeof window.parent.toggleAutoPlay === "function") {
+    window.parent.toggleAutoPlay();
+    return;
+  }
   if (isAutoPlaying) {
     pauseAutoPlay();
   } else {
@@ -558,8 +576,10 @@ function toggleAutoPlay() {
 }
 
 function updateAutoPlayUI() {
-  document.getElementById("autoplay-icon").textContent = isAutoPlaying ? "⏸" : "▶";
-  document.getElementById("autoplay-label").textContent = isAutoPlaying ? "自動播放中" : "手動模式";
+  const icon = document.getElementById("autoplay-icon");
+  const label = document.getElementById("autoplay-label");
+  if (icon) icon.textContent = isAutoPlaying ? "⏸" : "▶";
+  if (label) label.textContent = isAutoPlaying ? "自動播放中" : "手動模式";
 }
 
 function updateProgressBars(currentPct) {
@@ -576,6 +596,10 @@ function updateProgressBars(currentPct) {
 }
 
 function goToSlide(index, manual = false) {
+  if (isEmbedded && typeof window.parent.goToSlide === "function") {
+    window.parent.goToSlide(index, manual);
+    return;
+  }
   if (index < 0 || index >= totalSlides) return;
   if (manual) pauseAutoPlay();
   saveMusicState();
@@ -585,18 +609,24 @@ function goToSlide(index, manual = false) {
 }
 
 function nextSlide(manual = false) {
+  if (isEmbedded && typeof window.parent.nextSlide === "function") {
+    window.parent.nextSlide(manual);
+    return;
+  }
   if (currentSlide < totalSlides - 1) {
     goToSlide(currentSlide + 1, manual);
   }
 }
 
 function prevSlide(manual = false) {
+  if (isEmbedded && typeof window.parent.prevSlide === "function") {
+    window.parent.prevSlide(manual);
+    return;
+  }
   if (currentSlide > 0) {
     goToSlide(currentSlide - 1, manual);
   }
 }
-
-/* 【修改點 4】原本的 setupTouchSwipe() 函式已整個移除 */
 
 function saveMusicState() {
   const audio = document.getElementById("bgm-audio");
@@ -607,6 +637,7 @@ function saveMusicState() {
 }
 
 function restoreMusicState() {
+  if (isEmbedded) return;
   if (sessionStorage.getItem("wedding_music") === "true") {
     const audio = document.getElementById("bgm-audio");
     const savedTime = parseFloat(sessionStorage.getItem("wedding_music_time") || "0");
@@ -618,24 +649,33 @@ function restoreMusicState() {
 }
 
 function playMusic() {
+  if (isEmbedded && typeof window.parent.playMusic === "function") {
+    window.parent.playMusic();
+    return;
+  }
   const audio = document.getElementById("bgm-audio");
   const icon = document.getElementById("music-icon");
-  if (!audio.src) return;
+  if (!audio || !audio.src) return;
   audio.play().then(() => {
     isMusicPlaying = true;
     sessionStorage.setItem("wedding_music", "true");
-    icon.classList.add("music-spinning");
+    if (icon) icon.classList.add("music-spinning");
   }).catch(() => {});
 }
 
 function toggleMusic() {
+  if (isEmbedded && typeof window.parent.toggleMusic === "function") {
+    window.parent.toggleMusic();
+    return;
+  }
   const audio = document.getElementById("bgm-audio");
   const icon = document.getElementById("music-icon");
+  if (!audio) return;
   if (isMusicPlaying) {
     audio.pause();
     isMusicPlaying = false;
     sessionStorage.setItem("wedding_music", "false");
-    icon.classList.remove("music-spinning");
+    if (icon) icon.classList.remove("music-spinning");
   } else {
     playMusic();
   }

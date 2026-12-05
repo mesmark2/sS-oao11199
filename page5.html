@@ -101,7 +101,7 @@
 
     <div class="relative w-full min-h-full flex flex-col justify-between overflow-x-hidden pb-3">
 
-      <!-- 頂部 6 格播放進度條 -->
+      <!-- 頂部 6 格播放進度條（若由 index.html 外層載入會自動隱藏，改用外層統一進度條） -->
       <div id="story-progress-bars" class="sticky top-2 mx-4 z-40 flex gap-1.5">
         <div class="h-[2.5px] flex-1 bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div>
         <div class="h-[2.5px] flex-1 bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div>
@@ -111,8 +111,8 @@
         <div class="h-[2.5px] flex-1 bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div>
       </div>
 
-      <!-- 右上角控制列 -->
-      <div class="absolute top-5 right-4 z-40 flex items-center gap-2">
+      <!-- 右上角控制列（若由 index.html 外層載入會自動隱藏，改用外層常駐音樂控制） -->
+      <div id="subpage-top-controls" class="absolute top-5 right-4 z-40 flex items-center gap-2">
         <button id="autoplay-toggle-btn" onclick="toggleAutoPlay()" title="切換自動播放／手動模式"
           class="px-2.5 h-8 rounded-full bg-[#F3E8D8]/90 backdrop-blur-sm border border-[#B89356] shadow-sm flex items-center gap-1 text-[11px] text-[#7A1C24] hover:scale-105 transition">
           <span id="autoplay-icon">⏸</span>
@@ -199,7 +199,6 @@
           <!-- 1. 淡雅水墨暈染童話城堡 ＋ 粉色與杏色花瓣點綴 -->
           <div class="relative w-full flex justify-center items-center z-10 pointer-events-none">
 
-            <!-- 城堡左側：粉色與杏色飄落花瓣 -->
             <svg class="floating-petal absolute left-6 top-5 w-5 h-5 opacity-90" style="animation-delay: -0.6s;" viewBox="0 0 36 36" fill="none">
               <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#F7CBD3" stroke="#D48E9D" stroke-width="0.95"/>
             </svg>
@@ -207,7 +206,6 @@
               <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#F8C8A8" stroke="#D9946A" stroke-width="0.9"/>
             </svg>
 
-            <!-- 城堡右側：杏色與粉色飄落花瓣 -->
             <svg class="floating-petal absolute right-7 top-4 w-5 h-5 opacity-90" style="animation-delay: -1.2s;" viewBox="0 0 36 36" fill="none">
               <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#FAD6BE" stroke="#D9946A" stroke-width="0.95"/>
             </svg>
@@ -286,12 +284,10 @@
           <!-- 2. 【資訊欄與地圖群組】 -->
           <div class="relative flex flex-col gap-1.5 z-20">
 
-            <!-- 右側水墨淡金色大囍字（最下層 z-0） -->
             <div class="xi-side-big"
               style="position:absolute; right:-42px; top:82px; font-size:178px; line-height:1; font-weight:bold; color:rgba(138,104,52,0.16); z-index:0;"
               aria-hidden="true">囍</div>
 
-            <!-- 左側手繪草葉 -->
             <svg class="botanical-art absolute -left-4 top-34 w-12 h-16 opacity-80 z-0" style="animation-delay: -1.9s;" viewBox="0 0 56 76" fill="none">
               <path d="M14 66 C18 46,26 28,38 12" stroke="#7A8768" stroke-width="1.15" stroke-linecap="round"/>
               <path d="M18 48 C8 43,8 33,20 38Z" fill="#AEB89C" fill-opacity=".5" stroke="#7A8768" stroke-width=".85"/>
@@ -337,7 +333,7 @@
                   </div>
                 </div>
 
-                <!-- 位於「地點」與「穿搭」中間的停車資訊欄位 -->
+                <!-- 停車資訊欄位 -->
                 <div class="flex items-start gap-2.5">
                   <span class="text-[#7A1C24] font-bold shrink-0 tracking-wider">停車｜</span>
                   <div class="text-xs text-[#3E3227] space-y-0.5 leading-relaxed">
@@ -347,7 +343,7 @@
                       ※ 喜宴賓客可折抵 4 小時停車費
                     </p>
                     <a id="parking-map-link"
-                      href="https://www.google.com/maps/search/?api=1&query=%E5%8F%B0%E5%8C%97%E5%90%9B%E6%82%A6%E9%85%92%E5%BA%97%E5%81%9A%E8%BB%8A%E5%A0%B4+%E5%8F%B0%E5%8C%97%E5%B8%82%E4%BF%A1%E7%BE%A9%E5%8D%80%E6%9D%BE%E5%A3%BD%E8%B7%AF2%E8%99%9F"
+                      href="https://www.google.com/maps/search/?api=1&query=%E5%8F%B0%E5%8C%97%E5%90%9B%E6%82%A6%E9%85%92%E5%BA%97%E5%81%9C%E8%BB%8A%E5%A0%B4+%E5%8F%B0%E5%8C%97%E5%B8%82%E4%BF%A1%E7%BE%A9%E5%8D%80%E6%9D%BE%E5%A3%BD%E8%B7%AF2%E8%99%9F"
                       target="_blank" rel="noopener noreferrer"
                       class="inline-flex items-center gap-1 text-[#7A1C24] underline underline-offset-4 hover:text-[#9E2A35] font-bold pt-0.5 transition">
                       <span>📍 查看停車場 Google Map</span>
@@ -363,7 +359,7 @@
               </div>
             </div>
 
-            <!-- 【紅框區調整點 A】Google 地圖卡片（mt-1.5 拉近距離） -->
+            <!-- Google 地圖卡片 -->
             <div class="relative mt-4 z-20">
               <svg class="floating-petal absolute -left-2.5 -top-3.5 w-5 h-5 opacity-95 z-30" style="animation-delay: -0.7s;" viewBox="0 0 36 36" fill="none">
                 <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#B8D4E8" stroke="#89B4D4" stroke-width="1"/>
@@ -395,7 +391,7 @@
           </div>
         </div>
 
-        <!-- 【紅框區調整點 B】底部左右手繪花草與花瓣裝飾（縮小高度 h-[30px] mt-0.5，拉近地圖與按鈕距離） -->
+        <!-- 底部左右手繪花草與花瓣裝飾 -->
         <div class="relative h-[30px] mt-0.5 pointer-events-none z-30">
           <svg class="botanical-art absolute left-0 bottom-0 w-12 h-9 opacity-90" style="animation-delay: -1.2s;" viewBox="0 0 64 56" fill="none">
             <path d="M24 46 C20 32,14 22,8 14" stroke="#7A8768" stroke-width="1.25" stroke-linecap="round"/>
@@ -428,7 +424,7 @@
           </svg>
         </div>
 
-        <!-- 【紅框區調整點 C】底部導覽按鈕列（mt-1 讓按鈕靠近紅框花草區） -->
+        <!-- 底部導覽按鈕列（無論自動或手動點擊，音樂都由外層持續播放不中斷） -->
         <div class="relative flex gap-3 mt-1 text-center z-20">
           <button onclick="prevSlide(false)"
             class="px-5 py-2.5 rounded-full border border-[#B89356] text-[#7A1C24] text-xs tracking-[0.2em] bg-[#F3E8D8]/90 hover:bg-[#EADCC8] transition">
@@ -449,12 +445,26 @@
   </main>
 
   <script>
+    // 若由 index.html 外層框架載入，將換頁與計時器交由外層統一控制，音樂永遠不中斷
+    const isEmbedded = (window.parent && window.parent !== window);
+    if (isEmbedded) {
+      window.addEventListener("DOMContentLoaded", () => {
+        const bar = document.getElementById("story-progress-bars");
+        if (bar) bar.style.display = "none";
+        const topCtrl = document.getElementById("subpage-top-controls");
+        if (topCtrl) topCtrl.style.display = "none";
+        const audio = document.getElementById("bgm-audio");
+        if (audio) { audio.pause(); audio.src = ""; }
+      });
+    }
+
     let currentSlide = 4;
     const totalSlides = 6;
     let isAutoPlaying = true;
     let progressTimer = null;
     let progressValue = 0;
-    const SLIDE_DURATION = 15000;
+    // 每頁換頁秒數為 10 秒（10000 毫秒）
+    const SLIDE_DURATION = 10000;
     let isMusicPlaying = false;
 
     const PAGE_ROUTES = [
@@ -498,20 +508,23 @@
         }
       }
 
-      const audio = document.getElementById("bgm-audio");
-      if (cfg.BGM_URL) audio.src = cfg.BGM_URL;
+      if (!isEmbedded) {
+        const audio = document.getElementById("bgm-audio");
+        if (cfg.BGM_URL) audio.src = cfg.BGM_URL;
 
-      updateProgressBars(0);
-      restoreMusicState();
+        updateProgressBars(0);
+        restoreMusicState();
 
-      if (sessionStorage.getItem("wedding_autoplay") !== "false") {
-        startAutoPlay();
-      } else {
-        pauseAutoPlay();
+        if (sessionStorage.getItem("wedding_autoplay") !== "false") {
+          startAutoPlay();
+        } else {
+          pauseAutoPlay();
+        }
       }
     });
 
     function startAutoPlay() {
+      if (isEmbedded) return;
       isAutoPlaying = true;
       sessionStorage.setItem("wedding_autoplay", "true");
       updateAutoPlayUI();
@@ -533,6 +546,7 @@
     }
 
     function pauseAutoPlay() {
+      if (isEmbedded) return;
       isAutoPlaying = false;
       sessionStorage.setItem("wedding_autoplay", "false");
       clearInterval(progressTimer);
@@ -540,13 +554,19 @@
     }
 
     function toggleAutoPlay() {
+      if (isEmbedded && typeof window.parent.toggleAutoPlay === "function") {
+        window.parent.toggleAutoPlay();
+        return;
+      }
       if (isAutoPlaying) pauseAutoPlay();
       else startAutoPlay();
     }
 
     function updateAutoPlayUI() {
-      document.getElementById("autoplay-icon").textContent = isAutoPlaying ? "⏸" : "▶";
-      document.getElementById("autoplay-label").textContent = isAutoPlaying ? "自動播放中" : "手動模式";
+      const icon = document.getElementById("autoplay-icon");
+      const label = document.getElementById("autoplay-label");
+      if (icon) icon.textContent = isAutoPlaying ? "⏸" : "▶";
+      if (label) label.textContent = isAutoPlaying ? "自動播放中" : "手動模式";
     }
 
     function updateProgressBars(currentPct) {
@@ -559,6 +579,10 @@
     }
 
     function goToSlide(index, manual = false) {
+      if (isEmbedded && typeof window.parent.goToSlide === "function") {
+        window.parent.goToSlide(index, manual);
+        return;
+      }
       if (index < 0 || index >= totalSlides) return;
       if (manual) pauseAutoPlay();
       saveMusicState();
@@ -568,10 +592,18 @@
     }
 
     function nextSlide(manual = false) {
+      if (isEmbedded && typeof window.parent.nextSlide === "function") {
+        window.parent.nextSlide(manual);
+        return;
+      }
       if (currentSlide < totalSlides - 1) goToSlide(currentSlide + 1, manual);
     }
 
     function prevSlide(manual = false) {
+      if (isEmbedded && typeof window.parent.prevSlide === "function") {
+        window.parent.prevSlide(manual);
+        return;
+      }
       if (currentSlide > 0) goToSlide(currentSlide - 1, manual);
     }
 
@@ -584,6 +616,7 @@
     }
 
     function restoreMusicState() {
+      if (isEmbedded) return;
       if (sessionStorage.getItem("wedding_music") === "true") {
         const audio = document.getElementById("bgm-audio");
         const savedTime = parseFloat(sessionStorage.getItem("wedding_music_time") || "0");
@@ -593,24 +626,33 @@
     }
 
     function playMusic() {
+      if (isEmbedded && typeof window.parent.playMusic === "function") {
+        window.parent.playMusic();
+        return;
+      }
       const audio = document.getElementById("bgm-audio");
       const icon = document.getElementById("music-icon");
-      if (!audio.src) return;
+      if (!audio || !audio.src) return;
       audio.play().then(() => {
         isMusicPlaying = true;
         sessionStorage.setItem("wedding_music", "true");
-        icon.classList.add("music-spinning");
+        if (icon) icon.classList.add("music-spinning");
       }).catch(() => {});
     }
 
     function toggleMusic() {
+      if (isEmbedded && typeof window.parent.toggleMusic === "function") {
+        window.parent.toggleMusic();
+        return;
+      }
       const audio = document.getElementById("bgm-audio");
       const icon = document.getElementById("music-icon");
+      if (!audio) return;
       if (isMusicPlaying) {
         audio.pause();
         isMusicPlaying = false;
         sessionStorage.setItem("wedding_music", "false");
-        icon.classList.remove("music-spinning");
+        if (icon) icon.classList.remove("music-spinning");
       } else {
         playMusic();
       }

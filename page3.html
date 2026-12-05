@@ -108,7 +108,7 @@
 
     <div class="relative w-full min-h-full flex flex-col justify-between overflow-x-hidden">
 
-      <!-- 頂部 6 格播放進度條 -->
+      <!-- 頂部 6 格播放進度條（若由 index.html 外層載入會自動隱藏，改用外層統一進度條） -->
       <div id="story-progress-bars" class="sticky top-2 mx-4 z-40 flex gap-1.5">
         <div class="h-[2.5px] flex-1 bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div>
         <div class="h-[2.5px] flex-1 bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div>
@@ -118,8 +118,8 @@
         <div class="h-[2.5px] flex-1 bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div>
       </div>
 
-      <!-- 右上角控制列 -->
-      <div class="absolute top-5 right-4 z-40 flex items-center gap-2">
+      <!-- 右上角控制列（若由 index.html 外層載入會自動隱藏，改用外層常駐音樂控制） -->
+      <div id="subpage-top-controls" class="absolute top-5 right-4 z-40 flex items-center gap-2">
         <button id="autoplay-toggle-btn" onclick="toggleAutoPlay()" title="切換自動播放／手動模式"
           class="px-2.5 h-8 rounded-full bg-[#F3E8D8]/90 backdrop-blur-sm border border-[#B89356] shadow-sm flex items-center gap-1 text-[11px] text-[#7A1C24] hover:scale-105 transition">
           <span id="autoplay-icon">⏸</span>
@@ -172,7 +172,7 @@
         <!-- 中段四宮格拍立得寫真區 -->
         <div class="relative my-auto py-1 z-10">
 
-          <!-- 【已移至此處】左上角紅圈位置：奶茶金圓形「囍」字呼吸徽章 -->
+          <!-- 左上角紅圈位置：奶茶金圓形「囍」字呼吸徽章 -->
           <svg class="xi-badge-breath absolute -left-2 -top-3 w-[56px] h-[56px] opacity-95 z-30"
             viewBox="0 0 72 72" fill="none" aria-label="左上紅圈囍字徽章">
             <circle cx="36" cy="36" r="30.5" fill="#EAD7C0" fill-opacity=".96" stroke="#A6845C" stroke-width="1.6"/>
@@ -275,7 +275,7 @@
           </svg>
         </div>
 
-        <!-- 底部導覽按鈕列 -->
+        <!-- 底部導覽按鈕列（無論自動或手動點擊，音樂都由外層持續播放不中斷） -->
         <div class="relative pt-1 mt-1 pb-0.5 flex items-center gap-3 z-20">
           <button onclick="prevSlide(false)"
             class="px-5 py-2 rounded-full border border-[#B89356] text-[#7A1C24] text-xs tracking-[0.2em] bg-[#F3E8D8]/90 hover:bg-[#EADCC8] transition">
@@ -312,12 +312,26 @@
   </main>
 
   <script>
+    // 若由 index.html 外層框架載入，將換頁與計時器交由外層統一控制，音樂永遠不中斷
+    const isEmbedded = (window.parent && window.parent !== window);
+    if (isEmbedded) {
+      window.addEventListener("DOMContentLoaded", () => {
+        const bar = document.getElementById("story-progress-bars");
+        if (bar) bar.style.display = "none";
+        const topCtrl = document.getElementById("subpage-top-controls");
+        if (topCtrl) topCtrl.style.display = "none";
+        const audio = document.getElementById("bgm-audio");
+        if (audio) { audio.pause(); audio.src = ""; }
+      });
+    }
+
     let currentSlide = 2;
     const totalSlides = 6;
     let isAutoPlaying = true;
     let progressTimer = null;
     let progressValue = 0;
-    const SLIDE_DURATION = 15000;
+    // 每頁換頁秒數為 10 秒（10000 毫秒）
+    const SLIDE_DURATION = 10000;
     let isMusicPlaying = false;
 
     const PAGE_ROUTES = [
@@ -354,22 +368,28 @@
 
       if (cfg.galleryQuote) document.getElementById("p3-quote").textContent = cfg.galleryQuote;
 
-      const audio = document.getElementById("bgm-audio");
-      if (cfg.BGM_URL) audio.src = cfg.BGM_URL;
+      if (!isEmbedded) {
+        const audio = document.getElementById("bgm-audio");
+        if (cfg.BGM_URL) audio.src = cfg.BGM_URL;
 
-      updateProgressBars(0);
-      restoreMusicState();
+        updateProgressBars(0);
+        restoreMusicState();
 
-      if (sessionStorage.getItem("wedding_autoplay") !== "false") {
-        startAutoPlay();
-      } else {
-        pauseAutoPlay();
+        if (sessionStorage.getItem("wedding_autoplay") !== "false") {
+          startAutoPlay();
+        } else {
+          pauseAutoPlay();
+        }
       }
     });
 
     function openPhotoLightbox(url, caption = "") {
       if (!url) return;
-      pauseAutoPlay();
+      if (isEmbedded && typeof window.parent.pauseAutoPlay === "function") {
+        window.parent.pauseAutoPlay();
+      } else {
+        pauseAutoPlay();
+      }
       const lb = document.getElementById("photo-lightbox");
       document.getElementById("lightbox-img").src = url;
       document.getElementById("lightbox-caption").textContent = caption || "點擊空白處關閉";
@@ -381,6 +401,7 @@
     }
 
     function startAutoPlay() {
+      if (isEmbedded) return;
       isAutoPlaying = true;
       sessionStorage.setItem("wedding_autoplay", "true");
       updateAutoPlayUI();
@@ -402,6 +423,7 @@
     }
 
     function pauseAutoPlay() {
+      if (isEmbedded) return;
       isAutoPlaying = false;
       sessionStorage.setItem("wedding_autoplay", "false");
       clearInterval(progressTimer);
@@ -409,13 +431,19 @@
     }
 
     function toggleAutoPlay() {
+      if (isEmbedded && typeof window.parent.toggleAutoPlay === "function") {
+        window.parent.toggleAutoPlay();
+        return;
+      }
       if (isAutoPlaying) pauseAutoPlay();
       else startAutoPlay();
     }
 
     function updateAutoPlayUI() {
-      document.getElementById("autoplay-icon").textContent = isAutoPlaying ? "⏸" : "▶";
-      document.getElementById("autoplay-label").textContent = isAutoPlaying ? "自動播放中" : "手動模式";
+      const icon = document.getElementById("autoplay-icon");
+      const label = document.getElementById("autoplay-label");
+      if (icon) icon.textContent = isAutoPlaying ? "⏸" : "▶";
+      if (label) label.textContent = isAutoPlaying ? "自動播放中" : "手動模式";
     }
 
     function updateProgressBars(currentPct) {
@@ -428,6 +456,10 @@
     }
 
     function goToSlide(index, manual = false) {
+      if (isEmbedded && typeof window.parent.goToSlide === "function") {
+        window.parent.goToSlide(index, manual);
+        return;
+      }
       if (index < 0 || index >= totalSlides) return;
       if (manual) pauseAutoPlay();
       saveMusicState();
@@ -437,10 +469,18 @@
     }
 
     function nextSlide(manual = false) {
+      if (isEmbedded && typeof window.parent.nextSlide === "function") {
+        window.parent.nextSlide(manual);
+        return;
+      }
       if (currentSlide < totalSlides - 1) goToSlide(currentSlide + 1, manual);
     }
 
     function prevSlide(manual = false) {
+      if (isEmbedded && typeof window.parent.prevSlide === "function") {
+        window.parent.prevSlide(manual);
+        return;
+      }
       if (currentSlide > 0) goToSlide(currentSlide - 1, manual);
     }
 
@@ -453,6 +493,7 @@
     }
 
     function restoreMusicState() {
+      if (isEmbedded) return;
       if (sessionStorage.getItem("wedding_music") === "true") {
         const audio = document.getElementById("bgm-audio");
         const savedTime = parseFloat(sessionStorage.getItem("wedding_music_time") || "0");
@@ -462,24 +503,33 @@
     }
 
     function playMusic() {
+      if (isEmbedded && typeof window.parent.playMusic === "function") {
+        window.parent.playMusic();
+        return;
+      }
       const audio = document.getElementById("bgm-audio");
       const icon = document.getElementById("music-icon");
-      if (!audio.src) return;
+      if (!audio || !audio.src) return;
       audio.play().then(() => {
         isMusicPlaying = true;
         sessionStorage.setItem("wedding_music", "true");
-        icon.classList.add("music-spinning");
+        if (icon) icon.classList.add("music-spinning");
       }).catch(() => {});
     }
 
     function toggleMusic() {
+      if (isEmbedded && typeof window.parent.toggleMusic === "function") {
+        window.parent.toggleMusic();
+        return;
+      }
       const audio = document.getElementById("bgm-audio");
       const icon = document.getElementById("music-icon");
+      if (!audio) return;
       if (isMusicPlaying) {
         audio.pause();
         isMusicPlaying = false;
         sessionStorage.setItem("wedding_music", "false");
-        icon.classList.remove("music-spinning");
+        if (icon) icon.classList.remove("music-spinning");
       } else {
         playMusic();
       }
