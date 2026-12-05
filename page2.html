@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>我們的愛情故事</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="shared.css">
+<script src="config.js"></script>
+
+<style>
+body,h1,h2,h3,p,span,button,div {
+  font-family:'LXGW WenKai TC','DFKai-SB','BiauKai',cursive,serif;
+}
+
+.font-en {
+  font-family:'Cormorant Garamond',serif!important;
+}
+
+/* =========================================================
+   【修改點 1】新增單頁上下捲動容器樣式（滑動只捲動畫面，不換頁）
+   ========================================================= */
+.page-scroll-container {
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+.page-scroll-container::-webkit-scrollbar {
+  width: 4px;
+}
+.page-scroll-container::-webkit-scrollbar-thumb {
+  background: rgba(184, 147, 86, 0.45);
+  border-radius: 9999px;
+}
+.page-scroll-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+/* ========================================================= */
+
+.botanical-art {
+  pointer-events:none;
+  transform-origin:center;
+  animation:gentleSway 5.5s ease-in-out infinite;
+}
+
+@keyframes gentleSway {
+  0%,100% { transform:rotate(-2deg) translateY(0); }
+  50% { transform:rotate(3deg) translateY(-4px); }
+}
+
+.xi-badge-breath {
+  pointer-events:none;
+  transform-origin:center;
+  animation:xiBreath 3.4s ease-in-out infinite;
+}
+
+@keyframes xiBreath {
+  0%,100% { transform:scale(.96); }
+  50% { transform:scale(1.06); }
+}
+
+/* 左上方無框水墨大囍字微浮動 */
+.xi-side-big {
+  pointer-events:none;
+  user-select:none;
+  animation:sideBigFloat 5.4s ease-in-out infinite;
+}
+
+@keyframes sideBigFloat {
+  0%,100% { transform:translateY(0) rotate(-2deg); }
+  50% { transform:translateY(-5px) rotate(1.5deg); }
+}
+
+.floating-petal {
+  pointer-events:none;
+  animation:petalFloat 6s ease-in-out infinite;
+}
+
+@keyframes petalFloat {
+  0%,100% { transform:translateY(0) rotate(0deg); }
+  50% { transform:translateY(-7px) rotate(12deg); }
+}
+
+#photo-lightbox {
+  display:none;
+  opacity:0;
+  transition:opacity .28s ease;
+}
+
+#photo-lightbox.show {
+  display:flex;
+  opacity:1;
+}
+
+#photo-lightbox img {
+  transform:scale(.92);
+  transition:transform .3s ease;
+}
+
+#photo-lightbox.show img {
+  transform:scale(1);
+}
+</style>
+</head>
+
+<body>
+
+<audio id="bgm-audio" loop preload="auto"></audio>
+
+<!-- =========================================================
+     【修改點 2】將 min-h-screen overflow-hidden 改為 page-scroll-container
+     並在內部加上一層 min-h-full flex flex-col overflow-x-hidden 包住內容
+     ========================================================= -->
+<main id="touch-stage"
+class="page-scroll-container relative w-full max-w-[440px] paper-texture shadow-2xl border-x border-[#B89356]/45">
+
+<div class="relative w-full min-h-full flex flex-col overflow-x-hidden">
+
+<!-- 【修改點 3】頂部 6 格進度條改用 sticky top-2 mx-4，捲動時保持貼頂 -->
+<div id="story-progress-bars"
+class="sticky top-2 mx-4 z-40 flex gap-1.5">
+  <div class="h-[2.5px] flex-1 bg-[#B89356]/30 rounded-full overflow-hidden">
+    <div class="progress-fill h-full bg-[#7A1C24] w-0"></div>
+  </div>
+  <div class="h-[2.5px] flex-1 bg-[#B89356]/30 rounded-full overflow-hidden">
+    <div class="progress-fill h-full bg-[#7A1C24] w-0"></div>
+  </div>
+  <div class="h-[2.5px] flex-1 bg-[#B89356]/30 rounded-full overflow-hidden">
+    <div class="progress-fill h-full bg-[#7A1C24] w-0"></div>
+  </div>
+  <div class="h-[2.5px] flex-1 bg-[#B89356]/30 rounded-full overflow-hidden">
+    <div class="progress-fill h-full bg-[#7A1C24] w-0"></div>
+  </div>
+  <div class="h-[2.5px] flex-1 bg-[#B89356]/30 rounded-full overflow-hidden">
+    <div class="progress-fill h-full bg-[#7A1C24] w-0"></div>
+  </div>
+  <div class="h-[2.5px] flex-1 bg-[#B89356]/30 rounded-full overflow-hidden">
+    <div class="progress-fill h-full bg-[#7A1C24] w-0"></div>
+  </div>
+</div>
+
+<!-- 右上角控制 -->
+<div class="absolute top-5 right-4 z-40 flex items-center gap-2">
+  <button id="autoplay-toggle-btn"
+  onclick="toggleAutoPlay()"
+  class="px-2.5 h-8 rounded-full bg-[#F3E8D8]/90 border border-[#B89356] shadow-sm flex items-center gap-1 text-[11px] text-[#7A1C24]">
+    <span id="autoplay-icon">⏸</span>
+    <span id="autoplay-label">自動播放中</span>
+  </button>
+
+  <button onclick="toggleMusic()"
+  class="w-8 h-8 rounded-full bg-[#F3E8D8]/90 border border-[#B89356] shadow-sm flex items-center justify-center text-[#7A1C24]">
+    <svg id="music-icon" class="w-4 h-4"
+    viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" stroke-width="2">
+      <path d="M9 18V5l12-2v13"></path>
+      <circle cx="6" cy="18" r="3"></circle>
+      <circle cx="18" cy="16" r="3"></circle>
+    </svg>
+  </button>
+</div>
+
+<!-- 頁首 -->
+<header class="pt-4 px-6 flex items-center justify-between z-10">
+  <span class="font-en text-xs tracking-[0.25em] text-[#8A6834]">
+    OUR STORY
+  </span>
+</header>
+
+<!-- 愛情故事主頁 -->
+<section id="slide-1"
+class="relative flex-1 flex flex-col px-4 pt-0.5 pb-3">
+
+  <!-- 左上植物裝飾 -->
+  <svg class="botanical-art absolute -left-3 top-0 w-24 h-28 opacity-80 z-10"
+  viewBox="0 0 110 130" fill="none">
+    <path d="M10 115 C24 80,46 48,82 16"
+    stroke="#7A8768" stroke-width="1.25"/>
+    <path d="M26 84 C12 76,12 62,28 68 C34 71,31 80,26 84Z"
+    fill="#AEB89C" fill-opacity=".55"
+    stroke="#7A8768"/>
+    <path d="M44 58 C58 56,66 46,52 42 C45 40,42 50,44 58Z"
+    fill="#98A684" fill-opacity=".55"
+    stroke="#7A8768"/>
+  </svg>
+
+  <!-- 【無框水墨淡金色大囍字，置於最下層 z-0】 -->
+  <div class="xi-side-big"
+  style="position:absolute; left:-24px; top:56px; font-size:205px; line-height:1; font-weight:bold; color:rgba(138,104,52,0.18); z-index:0;"
+  aria-hidden="true">囍</div>
+
+  <!-- 右上植物 -->
+  <svg class="botanical-art absolute right-2 top-12 w-14 h-12 opacity-80 z-10"
+  viewBox="0 0 64 56" fill="none">
+    <path d="M24 46 C20 32,14 22,8 14"
+    stroke="#7A8768" stroke-width="1.2"/>
+    <path d="M32 46 C32 28,34 18,38 8"
+    stroke="#8C997A" stroke-width="1.2"/>
+    <path d="M40 46 C46 34,52 26,58 20"
+    stroke="#7A8768" stroke-width="1.2"/>
+    <path d="M21 30 C13 27,11 20,22 23Z"
+    fill="#AEB89C" fill-opacity=".5" stroke="#7A8768"/>
+    <path d="M42 32 C50 29,53 23,43 26Z"
+    fill="#98A684" fill-opacity=".5" stroke="#7A8768"/>
+  </svg>
+
+  <!-- 花瓣 -->
+  <svg class="floating-petal absolute right-3 top-6 w-7 h-7 opacity-80 z-10"
+  viewBox="0 0 36 36" fill="none">
+    <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z"
+    fill="#FAD6BE" stroke="#D9946A"/>
+  </svg>
+
+  <!-- 標題 -->
+  <div class="text-center z-20">
+    <p class="font-en text-[11px] tracking-[0.28em] text-[#8A6834]">
+      OUR LOVE STORY
+    </p>
+    <h2 class="text-xl font-bold tracking-[0.14em] text-[#3E3227]">
+      我們的愛情故事
+    </h2>
+    <div class="w-12 h-[1px] bg-[#B89356] mx-auto mt-1"></div>
+  </div>
+
+  <!-- 照片拼貼區 -->
+  <div class="relative w-full h-[450px] flex-none mt-1 mb-3 z-20">
+
+    <!-- 1：圓形照片 -->
+    <div
+    onclick="openPhotoLightbox(document.getElementById('p2-photo1').src,'甜蜜合照')"
+    class="absolute right-[-1%] top-[25px] w-[60%] aspect-square rounded-full p-1 bg-[#EFE3D2] border-2 border-[#B89356] shadow-xl overflow-hidden cursor-zoom-in z-10">
+      <div class="w-full h-full rounded-full overflow-hidden">
+        <img id="p2-photo1"
+        src=""
+        alt="甜蜜合照"
+        class="w-full h-full object-cover">
+      </div>
+    </div>
+
+    <!-- 2：大型長方形拍立得照片 -->
+    <div
+    onclick="openPhotoLightbox(document.getElementById('p2-photo2').src,'拍立得回憶照')"
+    class="absolute left-[2%] top-[220px] w-[72%] bg-[#FAF4EB] p-1.5 pb-2.5 border border-[#B89356]/80 shadow-xl -rotate-[5deg] cursor-zoom-in z-20">
+      <div class="aspect-[4/3] overflow-hidden bg-[#E5D7C3]">
+        <img id="p2-photo2"
+        src=""
+        alt="拍立得回憶照"
+        class="w-full h-full object-cover">
+      </div>
+    </div>
+
+    <!-- 右下圈圈囍字 -->
+    <svg class="xi-badge-breath absolute right-1.5 bottom-16 w-[68px] h-[68px] opacity-95 z-30"
+    style="animation-delay: -1.6s;"
+    viewBox="0 0 72 72" fill="none">
+      <circle cx="36" cy="36" r="30.5"
+      fill="#EAD7C0" fill-opacity=".9"
+      stroke="#A6845C" stroke-width="1.5"/>
+      <circle cx="36" cy="36" r="26"
+      stroke="#C7A882" stroke-dasharray="2.5 2"/>
+      <text x="36" y="45" text-anchor="middle"
+      font-size="28" font-weight="bold" fill="#7D5A38">囍</text>
+    </svg>
+
+    <!-- 左側小草 -->
+    <svg class="botanical-art absolute -left-3 top-[120px] w-11 h-14 opacity-75 z-10"
+    viewBox="0 0 56 76" fill="none">
+      <path d="M14 66 C18 46,26 28,38 12"
+      stroke="#7A8768" stroke-width="1.15"/>
+      <path d="M18 48 C8 43,8 33,20 38Z"
+      fill="#AEB89C" fill-opacity=".5"
+      stroke="#7A8768"/>
+      <path d="M25 32 C35 30,40 22,29 21Z"
+      fill="#98A684" fill-opacity=".5"
+      stroke="#7A8768"/>
+    </svg>
+
+  </div>
+
+  <!-- 愛情故事文字卡片 -->
+  <div class="relative mt-1 mb-6 px-0.5 z-20">
+    <div class="rounded-xl border border-[#A6865B]/85 px-3.5 py-2.5 shadow-sm space-y-2 text-left"
+    style="background:linear-gradient(160deg,#DFCBB2 0%,#D3BA9B 100%);">
+
+      <div class="flex items-start gap-2">
+        <svg class="w-3.5 h-3.5 mt-0.5 shrink-0 text-[#7A1C24]"
+        viewBox="0 0 24 24" fill="none">
+          <path d="M2.5 18.5L9.5 7.5L14.5 15L17.5 10.5L21.5 18.5H2.5Z"
+          fill="#C98A84" fill-opacity=".35"
+          stroke="currentColor" stroke-width="1.6"/>
+        </svg>
+        <div>
+          <p class="text-[10.5px] font-bold tracking-[0.12em] text-[#7A1C24] leading-tight">
+            2021 · 初遇心動
+          </p>
+          <p class="text-[12px] font-bold text-[#33271D] leading-snug">
+            在最平凡的日子裡遇見光
+          </p>
+          <p class="text-[10.5px] text-[#4F3F31] leading-[1.4] mt-0.5">
+            一次偶然的相聚，開啟了我們有說不完的話題，從那刻起，日常有了不一樣的溫度。
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-start gap-2">
+        <svg class="w-3.5 h-3.5 mt-0.5 shrink-0 text-[#7A1C24]"
+        viewBox="0 0 24 24" fill="none">
+          <path d="M2.5 18.5L9.5 7.5L14.5 15L17.5 10.5L21.5 18.5H2.5Z"
+          fill="#C98A84" fill-opacity=".35"
+          stroke="currentColor" stroke-width="1.6"/>
+        </svg>
+        <div>
+          <p class="text-[10.5px] font-bold tracking-[0.12em] text-[#7A1C24] leading-tight">
+            2023 · 攜手同行
+          </p>
+          <p class="text-[12px] font-bold text-[#33271D] leading-snug">
+            看遍山海風景，依然最喜歡你
+          </p>
+          <p class="text-[10.5px] text-[#4F3F31] leading-[1.4] mt-0.5">
+            一起走過山林步道、聽過無數場現場音樂，在彼此身邊總能找到最安心的歸屬。
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-start gap-2">
+        <svg class="w-3.5 h-3.5 mt-0.5 shrink-0 text-[#7A1C24]"
+        viewBox="0 0 24 24" fill="none">
+          <path d="M2.5 18.5L9.5 7.5L14.5 15L17.5 10.5L21.5 18.5H2.5Z"
+          fill="#C98A84" fill-opacity=".35"
+          stroke="currentColor" stroke-width="1.6"/>
+        </svg>
+        <div>
+          <p class="text-[10.5px] font-bold tracking-[0.12em] text-[#7A1C24] leading-tight">
+            2026 · 許下承諾
+          </p>
+          <p class="text-[12px] font-bold text-[#33271D] leading-snug">
+            從「我與你」成為「我們」
+          </p>
+          <p class="text-[10.5px] text-[#4F3F31] leading-[1.4] mt-0.5">
+            歷經歲月沉澱，我們決定攜手步入人生下一段旅程，建立屬於我們的溫暖小家。
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 下方手繪植物裝飾 -->
+  <div class="absolute bottom-[47px] left-0 right-0 h-[75px] pointer-events-none z-10">
+    <svg class="botanical-art absolute left-0 bottom-0 w-[95px] h-[78px] opacity-70"
+    viewBox="0 0 110 90" fill="none">
+      <path d="M8 83 C25 64,38 43,58 10"
+      stroke="#7F8D70" stroke-width="1.25"
+      stroke-linecap="round"/>
+      <path d="M23 64 C5 61,7 47,24 52 C31 55,29 61,23 64Z"
+      fill="#A8B49A" fill-opacity=".45"
+      stroke="#829078" stroke-width="1"/>
+      <path d="M37 45 C22 35,27 24,40 32 C47 36,44 42,37 45Z"
+      fill="#BBC4A9" fill-opacity=".5"
+      stroke="#829078" stroke-width="1"/>
+      <path d="M39 47 C56 46,62 34,47 35 C41 36,38 42,39 47Z"
+      fill="#A8B49A" fill-opacity=".45"
+      stroke="#829078" stroke-width="1"/>
+      <path d="M51 25 C67 26,73 14,58 14 C52 16,50 20,51 25Z"
+      fill="#BBC4A9" fill-opacity=".45"
+      stroke="#829078" stroke-width="1"/>
+      <path d="M75 67 C68 58,75 51,80 59 C86 50,93 57,84 64 C93 69,86 77,80 69 C73 78,66 70,75 67Z"
+      fill="#E7C2B2" fill-opacity=".65"
+      stroke="#C99482" stroke-width=".9"/>
+      <circle cx="80" cy="66" r="2.5"
+      fill="#C69A64"/>
+    </svg>
+
+    <svg class="botanical-art absolute right-0 bottom-0 w-[105px] h-[78px] opacity-70"
+    viewBox="0 0 115 90" fill="none">
+      <path d="M105 83 C91 65,78 46,61 13"
+      stroke="#7F8D70" stroke-width="1.25"
+      stroke-linecap="round"/>
+      <path d="M92 66 C107 61,109 49,95 53 C89 56,88 62,92 66Z"
+      fill="#A8B49A" fill-opacity=".45"
+      stroke="#829078" stroke-width="1"/>
+      <path d="M81 47 C66 44,61 33,76 35 C83 37,85 42,81 47Z"
+      fill="#BBC4A9" fill-opacity=".5"
+      stroke="#829078" stroke-width="1"/>
+      <path d="M72 29 C85 27,88 16,75 18 C68 20,67 25,72 29Z"
+      fill="#A8B49A" fill-opacity=".45"
+      stroke="#829078" stroke-width="1"/>
+      <path d="M27 60 C19 50,27 44,32 52 C39 44,45 53,36 59 C44 67,35 73,31 65 C24 73,17 65,27 60Z"
+      fill="#E9C7B9" fill-opacity=".65"
+      stroke="#C99482" stroke-width=".9"/>
+      <circle cx="31" cy="59" r="2.5"
+      fill="#C69A64"/>
+      <path d="M15 25 C8 15,15 6,21 15 C27 6,34 14,24 23Z"
+      fill="#EAC8B7" fill-opacity=".55"
+      stroke="#C99482" stroke-width=".9"/>
+      <path d="M20 24 L20 36"
+      stroke="#829078" stroke-width="1"/>
+    </svg>
+
+    <svg class="floating-petal absolute left-[43%] top-3 w-5 h-5 opacity-65"
+    viewBox="0 0 30 30" fill="none">
+      <path d="M15 3 C7 9,8 18,15 26 C23 18,23 9,15 3Z"
+      fill="#EBC5B5" stroke="#C99482" stroke-width=".8"/>
+    </svg>
+
+    <svg class="absolute left-[60%] bottom-2 w-7 h-7 opacity-65"
+    viewBox="0 0 32 32" fill="none">
+      <path d="M4 27 C11 17,18 10,27 4"
+      stroke="#829078" stroke-width="1"/>
+      <path d="M12 19 C3 18,4 10,14 13Z"
+      fill="#A8B49A" fill-opacity=".5"
+      stroke="#829078"/>
+      <path d="M19 12 C20 4,27 4,25 13Z"
+      fill="#BBC4A9" fill-opacity=".5"
+      stroke="#829078"/>
+    </svg>
+  </div>
+
+  <!-- 底部按鈕 -->
+  <div class="pt-1 mt-auto pb-1 flex items-center gap-3 z-20">
+    <button onclick="prevSlide(false)"
+    class="px-5 py-2 rounded-full border border-[#B89356] text-[#7A1C24] text-xs tracking-[0.2em] bg-[#F3E8D8]/85 hover:bg-[#EADCC8] transition">
+      上一頁
+    </button>
+
+    <button onclick="nextSlide(false)"
+    class="flex-1 py-2 rounded-full bg-[#7A1C24] text-[#F3E8D8] text-sm tracking-[0.22em] shadow-md hover:bg-[#9E2A35] transition">
+      欣賞甜蜜寫真
+    </button>
+  </div>
+
+</section>
+
+<footer class="py-1 text-center z-20">
+  <span class="font-en text-[11px] tracking-[0.25em] text-[#8A6834]/80">
+    FOREVER &amp; ALWAYS
+  </span>
+</footer>
+
+</div><!-- 結束內部捲動內容包裝層 -->
+
+<!-- 照片放大燈箱 -->
+<div id="photo-lightbox"
+onclick="closePhotoLightbox()"
+class="fixed inset-0 z-50 bg-black/80 flex-col items-center justify-center p-4 cursor-zoom-out">
+  <div onclick="event.stopPropagation()"
+  class="relative max-w-[400px] w-full flex flex-col items-center">
+    <button onclick="closePhotoLightbox()"
+    class="self-end mb-2 px-3 py-1 rounded-full bg-[#F3E8D8] text-[#7A1C24] text-xs font-bold shadow-md">
+      ✕ 關閉放大
+    </button>
+    <div class="w-full max-h-[75vh] p-2 bg-[#F3E8D8] border border-[#C5A059] rounded-xl shadow-2xl overflow-hidden flex items-center justify-center">
+      <img id="lightbox-img"
+      src=""
+      alt="放大預覽照片"
+      class="max-w-full max-h-[71vh] object-contain rounded-lg">
+    </div>
+    <p id="lightbox-caption"
+    class="mt-2.5 text-xs text-[#F3E8D8] tracking-[0.2em]">
+    </p>
+  </div>
+</div>
+
+</main>
+
+<script>
+let currentSlide = 1;
+const totalSlides = 6;
+
+let isAutoPlaying = true;
+let progressTimer = null;
+let progressValue = 0;
+
+const SLIDE_DURATION = 15000;
+let isMusicPlaying = false;
+
+const PAGE_ROUTES = [
+  "index.html",
+  "page2.html",
+  "page3.html",
+  "page4.html",
+  "page5.html",
+  "page6.html"
+];
+
+window.addEventListener("DOMContentLoaded", () => {
+  const cfg = typeof WEDDING_CONFIG !== "undefined" ? WEDDING_CONFIG : {};
+
+  if (cfg.storyPhoto1) document.getElementById("p2-photo1").src = cfg.storyPhoto1;
+  if (cfg.storyPhoto2) document.getElementById("p2-photo2").src = cfg.storyPhoto2;
+
+  const audio = document.getElementById("bgm-audio");
+  if (cfg.BGM_URL) audio.src = cfg.BGM_URL;
+
+  /* 【修改點 4】已移除 setupTouchSwipe()，上下滑動只會自然捲動頁面、不會誤換頁 */
+  updateProgressBars(0);
+  restoreMusicState();
+
+  if (sessionStorage.getItem("wedding_autoplay") !== "false") {
+    startAutoPlay();
+  } else {
+    pauseAutoPlay();
+  }
+});
+
+function openPhotoLightbox(url, caption = "") {
+  if (!url) return;
+  pauseAutoPlay();
+  const lb = document.getElementById("photo-lightbox");
+  document.getElementById("lightbox-img").src = url;
+  document.getElementById("lightbox-caption").textContent = caption || "點擊空白處關閉";
+  lb.classList.add("show");
+}
+
+function closePhotoLightbox() {
+  document.getElementById("photo-lightbox").classList.remove("show");
+}
+
+function startAutoPlay() {
+  isAutoPlaying = true;
+  sessionStorage.setItem("wedding_autoplay", "true");
+  updateAutoPlayUI();
+  clearInterval(progressTimer);
+  progressValue = 0;
+
+  progressTimer = setInterval(() => {
+    if (!isAutoPlaying) return;
+    progressValue += 50;
+    const pct = Math.min((progressValue / SLIDE_DURATION) * 100, 100);
+    updateProgressBars(pct);
+
+    if (progressValue >= SLIDE_DURATION) {
+      progressValue = 0;
+      clearInterval(progressTimer);
+      nextSlide(false);
+    }
+  }, 50);
+}
+
+function pauseAutoPlay() {
+  isAutoPlaying = false;
+  sessionStorage.setItem("wedding_autoplay", "false");
+  clearInterval(progressTimer);
+  updateAutoPlayUI();
+}
+
+function toggleAutoPlay() {
+  if (isAutoPlaying) {
+    pauseAutoPlay();
+  } else {
+    startAutoPlay();
+  }
+}
+
+function updateAutoPlayUI() {
+  document.getElementById("autoplay-icon").textContent = isAutoPlaying ? "⏸" : "▶";
+  document.getElementById("autoplay-label").textContent = isAutoPlaying ? "自動播放中" : "手動模式";
+}
+
+function updateProgressBars(currentPct) {
+  const fills = document.querySelectorAll(".progress-fill");
+  fills.forEach((bar, idx) => {
+    if (idx < currentSlide) {
+      bar.style.width = "100%";
+    } else if (idx === currentSlide) {
+      bar.style.width = `${currentPct}%`;
+    } else {
+      bar.style.width = "0%";
+    }
+  });
+}
+
+function goToSlide(index, manual = false) {
+  if (index < 0 || index >= totalSlides) return;
+  if (manual) pauseAutoPlay();
+  saveMusicState();
+  if (index !== currentSlide && PAGE_ROUTES[index]) {
+    window.location.href = PAGE_ROUTES[index];
+  }
+}
+
+function nextSlide(manual = false) {
+  if (currentSlide < totalSlides - 1) {
+    goToSlide(currentSlide + 1, manual);
+  }
+}
+
+function prevSlide(manual = false) {
+  if (currentSlide > 0) {
+    goToSlide(currentSlide - 1, manual);
+  }
+}
+
+/* 【修改點 4】原本的 setupTouchSwipe() 函式已整個移除 */
+
+function saveMusicState() {
+  const audio = document.getElementById("bgm-audio");
+  sessionStorage.setItem("wedding_music", isMusicPlaying ? "true" : "false");
+  if (audio && !isNaN(audio.currentTime)) {
+    sessionStorage.setItem("wedding_music_time", audio.currentTime.toString());
+  }
+}
+
+function restoreMusicState() {
+  if (sessionStorage.getItem("wedding_music") === "true") {
+    const audio = document.getElementById("bgm-audio");
+    const savedTime = parseFloat(sessionStorage.getItem("wedding_music_time") || "0");
+    if (!isNaN(savedTime) && savedTime > 0) {
+      audio.currentTime = savedTime;
+    }
+    playMusic();
+  }
+}
+
+function playMusic() {
+  const audio = document.getElementById("bgm-audio");
+  const icon = document.getElementById("music-icon");
+  if (!audio.src) return;
+  audio.play().then(() => {
+    isMusicPlaying = true;
+    sessionStorage.setItem("wedding_music", "true");
+    icon.classList.add("music-spinning");
+  }).catch(() => {});
+}
+
+function toggleMusic() {
+  const audio = document.getElementById("bgm-audio");
+  const icon = document.getElementById("music-icon");
+  if (isMusicPlaying) {
+    audio.pause();
+    isMusicPlaying = false;
+    sessionStorage.setItem("wedding_music", "false");
+    icon.classList.remove("music-spinning");
+  } else {
+    playMusic();
+  }
+}
+</script>
+
+</body>
+</html>

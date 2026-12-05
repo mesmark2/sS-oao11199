@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>婚禮日曆｜文青手寫電子喜帖</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="shared.css" />
+  <script src="config.js"></script>
+  <style>
+    body, h1, h2, h3, p, span, button, div {
+      font-family: 'LXGW WenKai TC', 'DFKai-SB', 'BiauKai', cursive, serif;
+    }
+    .font-hand-en {
+      font-family: 'Alex Brush', cursive !important;
+    }
+    .font-en {
+      font-family: 'Cormorant Garamond', serif !important;
+    }
+
+    /* =========================================================
+       【修改點 1】新增單頁上下捲動容器樣式（滑動只捲動畫面，不換頁）
+       ========================================================= */
+    .page-scroll-container {
+      height: 100vh;
+      height: 100dvh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+    }
+    .page-scroll-container::-webkit-scrollbar {
+      width: 4px;
+    }
+    .page-scroll-container::-webkit-scrollbar-thumb {
+      background: rgba(184, 147, 86, 0.45);
+      border-radius: 9999px;
+    }
+    .page-scroll-container::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    /* ========================================================= */
+
+    /* 手繪植物微風晃動 */
+    .botanical-art {
+      pointer-events: none;
+      transform-origin: center;
+      animation: gentleSway 5.5s ease-in-out infinite;
+    }
+    @keyframes gentleSway {
+      0%, 100% { transform: rotate(-2deg) translateY(0); }
+      50% { transform: rotate(3deg) translateY(-4px); }
+    }
+
+    /* 左上方囍字徽章：固定傾斜 -15 度並帶有呼吸縮放 */
+    .xi-badge-tilt {
+      pointer-events: none;
+      transform-origin: center;
+      animation: xiTiltBreath 3.5s ease-in-out infinite;
+    }
+    @keyframes xiTiltBreath {
+      0%, 100% { transform: rotate(-15deg) scale(0.96); }
+      50% { transform: rotate(-15deg) scale(1.06); }
+    }
+
+    /* 側邊水墨大囍字微浮動 */
+    .xi-side-big {
+      pointer-events: none;
+      user-select: none;
+      animation: sideBigFloat 5.4s ease-in-out infinite;
+    }
+    @keyframes sideBigFloat {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-5px) rotate(1.5deg); }
+    }
+
+    /* 花瓣飄動 */
+    .floating-petal {
+      pointer-events: none;
+      animation: petalFloat 6s ease-in-out infinite;
+    }
+    @keyframes petalFloat {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-7px) rotate(12deg); }
+    }
+
+    /* 婚禮日紅色愛心外框脈動 */
+    @keyframes heartPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.13); }
+    }
+    .wedding-day-heart {
+      animation: heartPulse 1.8s ease-in-out infinite;
+    }
+
+    /* 照片放大燈箱 */
+    #photo-lightbox {
+      display: none;
+      opacity: 0;
+      transition: opacity 0.28s ease;
+    }
+    #photo-lightbox.show {
+      display: flex;
+      opacity: 1;
+    }
+    #photo-lightbox img {
+      transform: scale(0.92);
+      transition: transform 0.3s ease;
+    }
+    #photo-lightbox.show img {
+      transform: scale(1);
+    }
+  </style>
+</head>
+<body>
+  <audio id="bgm-audio" loop preload="auto"></audio>
+
+  <!-- =========================================================
+       【修改點 2】將 min-h-screen overflow-hidden 改為 page-scroll-container
+       並在內部加上一層 min-h-full flex flex-col justify-between overflow-x-hidden 包住內容
+       ========================================================= -->
+  <main id="touch-stage" class="page-scroll-container relative w-full max-w-[440px] paper-texture shadow-2xl border-x border-[#B89356]/45">
+
+    <div class="relative w-full min-h-full flex flex-col justify-between overflow-x-hidden">
+
+      <!-- 【修改點 3】頂部 6 格播放進度條改用 sticky top-2 mx-4，捲動時保持貼頂 -->
+      <div id="story-progress-bars" class="sticky top-2 mx-4 z-40 flex gap-1.5">
+        <div class="h-[2.5px] flex-1 bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div>
+        <div class="h-[2.5px] flex-1 bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div>
+        <div class="h-[2.5px] flex-1 bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div>
+        <div class="h-[2.5px] flex-1 bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div>
+        <div class="h-[2.5px] flex-1 bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div>
+        <div class="h-[2.5px] flex-1 bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div>
+      </div>
+
+      <!-- 右上角控制列 -->
+      <div class="absolute top-5 right-4 z-40 flex items-center gap-2">
+        <button id="autoplay-toggle-btn" onclick="toggleAutoPlay()" title="切換自動播放／手動模式"
+          class="px-2.5 h-8 rounded-full bg-[#F3E8D8]/90 backdrop-blur-sm border border-[#B89356] shadow-sm flex items-center gap-1 text-[11px] text-[#7A1C24] hover:scale-105 transition">
+          <span id="autoplay-icon">⏸</span>
+          <span id="autoplay-label">自動播放中</span>
+        </button>
+
+        <button onclick="toggleMusic()" title="開啟/暫停背景音樂"
+          class="w-8 h-8 rounded-full bg-[#F3E8D8]/90 backdrop-blur-sm border border-[#B89356] shadow-sm flex items-center justify-center text-[#7A1C24] hover:scale-105 transition">
+          <svg id="music-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+        </button>
+      </div>
+
+      <!-- 頁首 -->
+      <header class="pt-4 px-6 flex items-center justify-between z-20">
+        <span class="font-en text-xs tracking-[0.25em] text-[#8A6834]">SAVE THE DATE</span>
+      </header>
+
+      <!-- ===================================================================
+           第 4 頁：左下角小草已替換為與右上紅圈同款的小草＋杏色花枝組
+           =================================================================== -->
+      <section class="relative flex-1 flex flex-col justify-between px-4 pt-0.5 pb-2.5 text-center z-10">
+
+        <!-- 左上角手繪樹枝與葉片 -->
+        <svg class="botanical-art absolute -left-3 top-0 w-24 h-28 opacity-80 z-0" viewBox="0 0 110 130" fill="none">
+          <path d="M10 115 C24 80,46 48,82 16" stroke="#7A8768" stroke-width="1.25" stroke-linecap="round"/>
+          <path d="M26 84 C12 76,12 62,28 68 C34 71,31 80,26 84Z" fill="#AEB89C" fill-opacity=".55" stroke="#7A8768" stroke-width=".9"/>
+          <path d="M44 58 C58 56,66 46,52 42 C45 40,42 50,44 58Z" fill="#98A684" fill-opacity=".55" stroke="#7A8768" stroke-width=".9"/>
+        </svg>
+
+        <!-- 左上杏粉色小花 -->
+        <svg class="botanical-art absolute left-6 top-8 w-9 h-9 opacity-85 z-0" style="animation-delay: -0.8s;" viewBox="0 0 48 48" fill="none">
+          <ellipse cx="24" cy="10" rx="5" ry="7.5" fill="#F8C8A8" stroke="#D9946A" stroke-width="0.9"/>
+          <ellipse cx="35.5" cy="15.5" rx="5" ry="7.5" transform="rotate(51 35.5 15.5)" fill="#FAD6BE" stroke="#D9946A" stroke-width="0.9"/>
+          <ellipse cx="38" cy="28" rx="5" ry="7.5" transform="rotate(102 38 28)" fill="#F8C8A8" stroke="#D9946A" stroke-width="0.9"/>
+          <ellipse cx="30" cy="38" rx="5" ry="7.5" transform="rotate(154 30 38)" fill="#FAD6BE" stroke="#D9946A" stroke-width="0.9"/>
+          <ellipse cx="18" cy="38" rx="5" ry="7.5" transform="rotate(-154 18 38)" fill="#F8C8A8" stroke="#D9946A" stroke-width="0.9"/>
+          <ellipse cx="10" cy="28" rx="5" ry="7.5" transform="rotate(-102 10 28)" fill="#FAD6BE" stroke="#D9946A" stroke-width="0.9"/>
+          <ellipse cx="12.5" cy="15.5" rx="5" ry="7.5" transform="rotate(-51 12.5 15.5)" fill="#F8C8A8" stroke="#D9946A" stroke-width="0.9"/>
+          <circle cx="24" cy="24" r="4" fill="#F6E0B8" stroke="#C5904B" stroke-width="0.8"/>
+        </svg>
+
+        <!-- 左上白色與粉紅花瓣 -->
+        <svg class="floating-petal absolute left-24 top-10 w-5 h-5 opacity-90 z-10" style="animation-delay: -1.3s;" viewBox="0 0 36 36" fill="none">
+          <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#FFFDF9" stroke="#D8C8B4" stroke-width="1"/>
+        </svg>
+        <svg class="floating-petal absolute left-20 top-14 w-4 h-4 opacity-85 z-10" style="animation-delay: -2.5s;" viewBox="0 0 36 36" fill="none">
+          <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#F7CBD3" stroke="#D48E9D" stroke-width="0.9"/>
+        </svg>
+
+        <!-- 【紅圈參考款】右上角手繪三株放射小草 -->
+        <svg class="botanical-art absolute right-2 top-11 w-14 h-12 opacity-80 z-0" style="animation-delay: -1.4s;" viewBox="0 0 64 56" fill="none">
+          <path d="M24 46 C20 32,14 22,8 14" stroke="#7A8768" stroke-width="1.2" stroke-linecap="round"/>
+          <path d="M32 46 C32 28,34 18,38 8" stroke="#8C997A" stroke-width="1.2" stroke-linecap="round"/>
+          <path d="M40 46 C46 34,52 26,58 20" stroke="#7A8768" stroke-width="1.2" stroke-linecap="round"/>
+          <path d="M21 30 C13 27,11 20,22 23Z" fill="#AEB89C" fill-opacity=".5" stroke="#7A8768" stroke-width=".85"/>
+          <path d="M42 32 C50 29,53 23,43 26Z" fill="#98A684" fill-opacity=".5" stroke="#7A8768" stroke-width=".85"/>
+        </svg>
+
+        <!-- 右上粉藍色花瓣 -->
+        <svg class="floating-petal absolute right-5 top-6 w-6 h-6 opacity-90 z-10" style="animation-delay: -2.1s;" viewBox="0 0 36 36" fill="none">
+          <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#C5DFF2" stroke="#7FAAC9" stroke-width="1"/>
+          <path d="M18 9C18 16 18 22 18 28" stroke="#8FB6D4" stroke-width="0.7" stroke-dasharray="2 2"/>
+        </svg>
+
+        <!-- 標題區 -->
+        <div class="relative z-20 mt-0.5">
+          <p class="font-en text-[11px] tracking-[0.28em] text-[#8A6834]">WEDDING CALENDAR</p>
+          <h2 class="text-xl font-bold tracking-[0.16em] text-[#3E3227]">重要日子・幸福倒數</h2>
+          <div class="w-12 h-[1px] bg-[#B89356] mx-auto mt-1"></div>
+        </div>
+
+        <!-- 中段複合構圖區 -->
+        <div class="relative my-auto flex flex-col items-center gap-2.5 z-10">
+
+          <!-- 右側水墨淡金色大囍字 -->
+          <div class="xi-side-big"
+            style="position:absolute; right:-42px; top:235px; font-size:175px; line-height:1; font-weight:bold; color:rgba(138,104,52,0.16); z-index:0;"
+            aria-hidden="true">囍</div>
+
+          <!-- 左側手繪草葉 -->
+          <svg class="botanical-art absolute -left-3 top-36 w-12 h-16 opacity-80 z-0" style="animation-delay: -1.9s;" viewBox="0 0 56 76" fill="none">
+            <path d="M14 66 C18 46,26 28,38 12" stroke="#7A8768" stroke-width="1.15" stroke-linecap="round"/>
+            <path d="M18 48 C8 43,8 33,20 38Z" fill="#AEB89C" fill-opacity=".5" stroke="#7A8768" stroke-width=".85"/>
+            <path d="M25 32 C35 30,40 22,29 21Z" fill="#98A684" fill-opacity=".5" stroke="#7A8768" stroke-width=".85"/>
+          </svg>
+
+          <!-- 左側中段粉藍花瓣 -->
+          <svg class="floating-petal absolute left-1 top-52 w-5 h-5 opacity-90 z-20" style="animation-delay: -0.9s;" viewBox="0 0 36 36" fill="none">
+            <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#B8D4E8" stroke="#89B4D4" stroke-width="1"/>
+          </svg>
+
+          <!-- 1. 【上方大照片】典雅金邊拍立得照片 -->
+          <div class="relative w-full flex justify-center z-20">
+
+            <!-- 左上方傾斜 15 度奶茶金色圓形「囍」字呼吸徽章 -->
+            <svg class="xi-badge-tilt absolute left-2 -top-4 w-[62px] h-[62px] opacity-95 z-30"
+              viewBox="0 0 72 72" fill="none" aria-label="日曆頁面奶茶金囍字徽章">
+              <circle cx="36" cy="36" r="30.5" fill="#EAD7C0" fill-opacity=".96" stroke="#A6845C" stroke-width="1.6"/>
+              <circle cx="36" cy="36" r="26" stroke="#C7A882" stroke-width="1" stroke-dasharray="2.5 2"/>
+              <text x="36" y="45" text-anchor="middle" font-size="27" font-weight="bold" fill="#7D5A38">囍</text>
+            </svg>
+
+            <!-- 【紅圈參考款】照片右上小花枝點綴 -->
+            <svg class="botanical-art absolute right-2 -top-3 w-12 h-12 opacity-85 z-30" style="animation-delay: -1.1s;" viewBox="0 0 60 60" fill="none">
+              <path d="M48 52 C42 36, 32 24, 16 12" stroke="#7A8768" stroke-width="1.2" stroke-linecap="round"/>
+              <path d="M38 36 C50 32, 50 22, 36 26Z" fill="#AEB89C" fill-opacity=".55" stroke="#7A8768" stroke-width=".85"/>
+              <circle cx="16" cy="12" r="3.5" fill="#F8C8A8" stroke="#D9946A" stroke-width=".8"/>
+            </svg>
+
+            <!-- 照片右下邊緣白藍花瓣點綴 -->
+            <svg class="floating-petal absolute right-3 -bottom-2.5 w-6 h-6 opacity-95 z-30" style="animation-delay: -1.7s;" viewBox="0 0 36 36" fill="none">
+              <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#FFFDF9" stroke="#D8C8B4" stroke-width="1"/>
+            </svg>
+            <svg class="floating-petal absolute right-8 -bottom-3 w-5 h-5 opacity-90 z-30" style="animation-delay: -0.4s;" viewBox="0 0 36 36" fill="none">
+              <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#E2EFF8" stroke="#9EC2DC" stroke-width="1"/>
+            </svg>
+
+            <div onclick="openPhotoLightbox(document.getElementById('p4-photo').src, '定格幸福瞬間')"
+              title="點擊放大照片"
+              class="relative w-[84%] bg-[#FAF4EB] p-2 pb-2.5 border border-[#B89356]/85 shadow-xl -rotate-[1.5deg] cursor-zoom-in group transition hover:rotate-0">
+              <div class="aspect-[4/3] overflow-hidden bg-[#E5D7C3] relative">
+                <img id="p4-photo" src="" alt="婚禮日曆紀念寫真"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              </div>
+              <div class="flex items-center justify-between px-2 pt-1.5">
+                <span class="font-hand-en text-base text-[#8A6834]">Forever Begins</span>
+                <span id="p4-photo-cap" class="text-xs text-[#5C4938] tracking-[0.16em]">許下今生約定</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. 【下方小日曆】左下圈圈處配置藍、白、粉紅花瓣群組 -->
+          <div class="relative w-[88%] mx-auto z-10">
+
+            <!-- 日曆左下角藍、白、粉紅花瓣交織點綴 -->
+            <svg class="floating-petal absolute -left-3.5 bottom-3 w-6 h-6 opacity-95 z-30" style="animation-delay: -0.8s;" viewBox="0 0 36 36" fill="none">
+              <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#B8D4E8" stroke="#89B4D4" stroke-width="1"/>
+            </svg>
+            <svg class="floating-petal absolute -left-1 bottom-0.5 w-5 h-5 opacity-95 z-30" style="animation-delay: -1.9s;" viewBox="0 0 36 36" fill="none">
+              <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#F7CBD3" stroke="#D48E9D" stroke-width="0.95"/>
+            </svg>
+            <svg class="floating-petal absolute left-2.5 bottom-4 w-4 h-4 opacity-95 z-30" style="animation-delay: -2.7s;" viewBox="0 0 36 36" fill="none">
+              <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#FFFDF9" stroke="#D8C8B4" stroke-width="1"/>
+            </svg>
+
+            <div class="rounded-2xl bg-[#FAF4EB]/94 border border-[#B89356]/80 px-3.5 pt-2.5 pb-2 shadow-md">
+              <div class="flex items-center justify-between border-b border-[#B89356]/35 pb-1.5 mb-1">
+                <div class="flex items-baseline gap-2">
+                  <span id="cal-year" class="font-en text-xs tracking-[0.18em] text-[#8A6834]">2026</span>
+                  <span id="cal-month-title" class="text-sm font-bold tracking-[0.14em] text-[#7A1C24]">十二月 · DECEMBER</span>
+                </div>
+                <span id="cal-date-badge" class="px-2.5 py-0.5 rounded-full bg-[#7A1C24] text-[#F3E8D8] text-[10.5px] tracking-[0.12em]">
+                  12 月 26 日 囍
+                </span>
+              </div>
+
+              <!-- 星期標頭 -->
+              <div class="grid grid-cols-7 gap-0.5 text-[10px] font-bold text-[#8A6834] mb-0.5">
+                <span class="text-[#7A1C24]">日</span>
+                <span>一</span>
+                <span>二</span>
+                <span>三</span>
+                <span>四</span>
+                <span>五</span>
+                <span class="text-[#7A1C24]">六</span>
+              </div>
+
+              <!-- 日期格子（婚禮日期紅色愛心外框） -->
+              <div id="calendar-grid" class="grid grid-cols-7 gap-y-0.5 gap-x-0.5 text-[11.5px] text-[#3E3227]"></div>
+            </div>
+          </div>
+
+          <!-- 3. 【倒數計時器卡片】 -->
+          <div class="relative w-[92%] mx-auto rounded-xl border border-[#A6865B]/80 px-3.5 py-2 shadow-sm z-20"
+            style="background: linear-gradient(160deg, #DFCBB2 0%, #D3BA9B 100%);">
+            <p class="text-[10.5px] tracking-[0.2em] text-[#4F3F31] font-bold mb-1">距離我們步入禮堂還有</p>
+            <div class="grid grid-cols-4 gap-2 text-center">
+              <div class="bg-[#FAF4EB]/90 rounded-lg py-1 border border-[#B89356]/55">
+                <span id="cd-days" class="font-en text-base font-bold text-[#7A1C24] block leading-tight">00</span>
+                <span class="text-[9.5px] text-[#6B5A48] tracking-widest">天</span>
+              </div>
+              <div class="bg-[#FAF4EB]/90 rounded-lg py-1 border border-[#B89356]/55">
+                <span id="cd-hours" class="font-en text-base font-bold text-[#7A1C24] block leading-tight">00</span>
+                <span class="text-[9.5px] text-[#6B5A48] tracking-widest">時</span>
+              </div>
+              <div class="bg-[#FAF4EB]/90 rounded-lg py-1 border border-[#B89356]/55">
+                <span id="cd-mins" class="font-en text-base font-bold text-[#7A1C24] block leading-tight">00</span>
+                <span class="text-[9.5px] text-[#6B5A48] tracking-widest">分</span>
+              </div>
+              <div class="bg-[#FAF4EB]/90 rounded-lg py-1 border border-[#B89356]/55">
+                <span id="cd-secs" class="font-en text-base font-bold text-[#7A1C24] block leading-tight">00</span>
+                <span class="text-[9.5px] text-[#6B5A48] tracking-widest">秒</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 底部左右手繪花草與花瓣裝飾（z-30 在倒數計時器上層） -->
+        <div class="absolute bottom-[44px] left-0 right-0 h-[76px] pointer-events-none z-30">
+
+          <!-- 【已替換為與右上紅圈完全相同的小草＋杏色花枝組】 -->
+          <svg class="botanical-art absolute left-1 bottom-0 w-16 h-14 opacity-90" style="animation-delay: -1.2s;" viewBox="0 0 64 56" fill="none">
+            <path d="M24 46 C20 32,14 22,8 14" stroke="#7A8768" stroke-width="1.25" stroke-linecap="round"/>
+            <path d="M32 46 C32 28,34 18,38 8" stroke="#8C997A" stroke-width="1.25" stroke-linecap="round"/>
+            <path d="M40 46 C46 34,52 26,58 20" stroke="#7A8768" stroke-width="1.25" stroke-linecap="round"/>
+            <path d="M21 30 C13 27,11 20,22 23Z" fill="#AEB89C" fill-opacity=".6" stroke="#7A8768" stroke-width=".9"/>
+            <path d="M42 32 C50 29,53 23,43 26Z" fill="#98A684" fill-opacity=".6" stroke="#7A8768" stroke-width=".9"/>
+          </svg>
+          <svg class="botanical-art absolute left-0 bottom-5 w-12 h-12 opacity-90" style="animation-delay: -2.1s;" viewBox="0 0 60 60" fill="none">
+            <path d="M48 52 C42 36, 32 24, 16 12" stroke="#7A8768" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M38 36 C50 32, 50 22, 36 26Z" fill="#AEB89C" fill-opacity=".6" stroke="#7A8768" stroke-width=".9"/>
+            <circle cx="16" cy="12" r="3.5" fill="#F8C8A8" stroke="#D9946A" stroke-width=".85"/>
+          </svg>
+
+          <!-- 底部偏右粉紅與粉藍花瓣點綴 -->
+          <svg class="floating-petal absolute right-24 bottom-2 w-5 h-5 opacity-95" style="animation-delay: -0.5s;" viewBox="0 0 36 36" fill="none">
+            <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#F7CBD3" stroke="#D48E9D" stroke-width="0.95"/>
+          </svg>
+          <svg class="floating-petal absolute right-16 bottom-4 w-4 h-4 opacity-90" style="animation-delay: -1.9s;" viewBox="0 0 36 36" fill="none">
+            <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#E2EFF8" stroke="#9EC2DC" stroke-width="1"/>
+          </svg>
+
+          <!-- 右側枝葉 -->
+          <svg class="botanical-art absolute -right-1 bottom-2 w-[104px] h-[68px] opacity-90" style="animation-delay: -1.7s;" viewBox="0 0 115 90" fill="none">
+            <path d="M105 83 C91 65,78 46,61 13" stroke="#7F8D70" stroke-width="1.35" stroke-linecap="round"/>
+            <path d="M92 66 C107 61,109 49,95 53 C89 56,88 62,92 66Z" fill="#A8B49A" fill-opacity=".65" stroke="#7A8768" stroke-width="1"/>
+            <path d="M81 47 C66 44,61 33,76 35 C83 37,85 42,81 47Z" fill="#BBC4A9" fill-opacity=".7" stroke="#7A8768" stroke-width="1"/>
+            <path d="M72 29 C85 27,88 16,75 18 C68 20,67 25,72 29Z" fill="#98A684" fill-opacity=".65" stroke="#7A8768" stroke-width="1"/>
+          </svg>
+        </div>
+
+        <!-- 底部導覽按鈕列 -->
+        <div class="relative pt-1 mt-1 pb-0.5 flex items-center gap-3 z-20">
+          <button onclick="prevSlide(false)"
+            class="px-5 py-2 rounded-full border border-[#B89356] text-[#7A1C24] text-xs tracking-[0.2em] bg-[#F3E8D8]/90 hover:bg-[#EADCC8] transition">
+            上一頁
+          </button>
+
+          <button onclick="nextSlide(false)"
+            class="flex-1 py-2 rounded-full bg-[#7A1C24] text-[#F3E8D8] text-sm tracking-[0.22em] shadow-md hover:bg-[#9E2A35] transition">
+            查看喜宴與地點
+          </button>
+        </div>
+      </section>
+
+      <footer class="py-1 text-center z-20">
+        <span class="font-en text-[11px] tracking-[0.25em] text-[#8A6834]/80">FOREVER &amp; ALWAYS</span>
+      </footer>
+
+    </div><!-- 結束【修改點 2】內部捲動內容包裝層 -->
+
+    <!-- 照片點擊放大預覽燈箱 -->
+    <div id="photo-lightbox" onclick="closePhotoLightbox()"
+      class="fixed inset-0 z-50 bg-black/80 flex-col items-center justify-center p-4 cursor-zoom-out">
+      <div onclick="event.stopPropagation()" class="relative max-w-[400px] w-full flex flex-col items-center cursor-default">
+        <button onclick="closePhotoLightbox()"
+          class="self-end mb-2 px-3 py-1 rounded-full bg-[#F3E8D8] text-[#7A1C24] text-xs font-bold shadow-md hover:bg-[#EADCC8] transition">
+          ✕ 關閉放大
+        </button>
+        <div class="w-full max-h-[75vh] p-2 bg-[#F3E8D8] border border-[#C5A059] rounded-xl shadow-2xl overflow-hidden flex items-center justify-center">
+          <img id="lightbox-img" src="" alt="放大預覽照片" class="max-w-full max-h-[71vh] object-contain rounded-lg">
+        </div>
+        <p id="lightbox-caption" class="mt-2.5 text-xs text-[#F3E8D8] tracking-[0.2em]"></p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let currentSlide = 3;
+    const totalSlides = 6;
+    let isAutoPlaying = true;
+    let progressTimer = null;
+    let progressValue = 0;
+    const SLIDE_DURATION = 15000;
+    let isMusicPlaying = false;
+
+    const PAGE_ROUTES = [
+      "index.html",
+      "page2.html",
+      "page3.html",
+      "page4.html",
+      "page5.html",
+      "page6.html"
+    ];
+
+    const MONTH_NAMES = [
+      "一月 · JANUARY", "二月 · FEBRUARY", "三月 · MARCH", "四月 · APRIL",
+      "五月 · MAY", "六月 · JUNE", "七月 · JULY", "八月 · AUGUST",
+      "九月 · SEPTEMBER", "十月 · OCTOBER", "十一月 · NOVEMBER", "十二月 · DECEMBER"
+    ];
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const cfg = typeof WEDDING_CONFIG !== "undefined" ? WEDDING_CONFIG : {};
+      const audio = document.getElementById("bgm-audio");
+      if (cfg.BGM_URL) audio.src = cfg.BGM_URL;
+
+      // 綁定日曆頁照片（優先讀取 calendarPhoto，若載入失敗自動備援 storyPhoto2 或 coverPhoto）
+      const photoEl = document.getElementById("p4-photo");
+      const fallbackPhoto = cfg.storyPhoto2 || cfg.coverPhoto || "";
+      photoEl.onerror = () => {
+        if (fallbackPhoto && photoEl.src !== fallbackPhoto) {
+          photoEl.src = fallbackPhoto;
+        }
+      };
+      photoEl.src = cfg.calendarPhoto || fallbackPhoto;
+
+      if (cfg.calendarCaption) {
+        document.getElementById("p4-photo-cap").textContent = cfg.calendarCaption;
+      }
+
+      // 從 weddingDateDisplay（如 "2026 . 12 . 26 (六)"）或 dateFull 自動擷取年、月、日
+      const dateStr = cfg.weddingDateDisplay || (cfg.banquetInfo && cfg.banquetInfo.dateFull) || "2026.12.26";
+      const nums = dateStr.match(/\d+/g);
+      const targetYear = nums && nums[0] ? parseInt(nums[0], 10) : 2026;
+      const targetMonth = nums && nums[1] ? parseInt(nums[1], 10) - 1 : 11;
+      const targetDay = nums && nums[2] ? parseInt(nums[2], 10) : 26;
+
+      // 解析開席時間（預設 18:00）
+      const timeParts = (cfg.weddingTime24h || "18:00").split(":").map(Number);
+      const targetHour = !isNaN(timeParts[0]) ? timeParts[0] : 18;
+      const targetMin = !isNaN(timeParts[1]) ? timeParts[1] : 0;
+
+      renderCalendar(targetYear, targetMonth, targetDay);
+      startCountdown(new Date(targetYear, targetMonth, targetDay, targetHour, targetMin, 0));
+
+      /* 【修改點 4】已移除 setupTouchSwipe()，上下滑動只會自然捲動頁面、不會誤換頁 */
+      updateProgressBars(0);
+      restoreMusicState();
+
+      if (sessionStorage.getItem("wedding_autoplay") !== "false") {
+        startAutoPlay();
+      } else {
+        pauseAutoPlay();
+      }
+    });
+
+    function openPhotoLightbox(url, caption = "") {
+      if (!url) return;
+      pauseAutoPlay();
+      const lb = document.getElementById("photo-lightbox");
+      document.getElementById("lightbox-img").src = url;
+      document.getElementById("lightbox-caption").textContent = caption || "點擊空白處關閉";
+      lb.classList.add("show");
+    }
+
+    function closePhotoLightbox() {
+      document.getElementById("photo-lightbox").classList.remove("show");
+    }
+
+    function renderCalendar(year, monthIndex, highlightDay) {
+      document.getElementById("cal-year").textContent = year;
+      document.getElementById("cal-month-title").textContent = MONTH_NAMES[monthIndex];
+      document.getElementById("cal-date-badge").textContent = `${monthIndex + 1} 月 ${highlightDay} 日 囍`;
+
+      const firstDayWeek = new Date(year, monthIndex, 1).getDay();
+      const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+      const grid = document.getElementById("calendar-grid");
+      grid.innerHTML = "";
+
+      for (let i = 0; i < firstDayWeek; i++) {
+        grid.innerHTML += `<div></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        if (d === highlightDay) {
+          grid.innerHTML += `
+            <div class="relative flex items-center justify-center h-6">
+              <svg class="wedding-day-heart absolute w-7 h-7 pointer-events-none" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <path d="M16 28.5C16 28.5 3.5 20.4 3.5 11.4C3.5 7.6 6.4 4.8 10 4.8C12.4 4.8 14.6 6.1 16 8.2C17.4 6.1 19.6 4.8 22 4.8C25.6 4.8 28.5 7.6 28.5 11.4C28.5 20.4 16 28.5 16 28.5Z"
+                  fill="#B91C1C" fill-opacity="0.1" stroke="#B91C1C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span class="relative z-10 text-[11px] font-bold text-[#991B1B] leading-none pt-0.5">${d}</span>
+            </div>`;
+        } else {
+          grid.innerHTML += `
+            <div class="flex items-center justify-center h-6 rounded-full text-[#3E3227]/85">
+              ${d}
+            </div>`;
+        }
+      }
+    }
+
+    function startCountdown(targetDate) {
+      function update() {
+        const now = new Date();
+        const diff = Math.max(0, targetDate - now);
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const mins = Math.floor((diff / 1000 / 60) % 60);
+        const secs = Math.floor((diff / 1000) % 60);
+
+        document.getElementById("cd-days").textContent = String(days).padStart(2, "0");
+        document.getElementById("cd-hours").textContent = String(hours).padStart(2, "0");
+        document.getElementById("cd-mins").textContent = String(mins).padStart(2, "0");
+        document.getElementById("cd-secs").textContent = String(secs).padStart(2, "0");
+      }
+      update();
+      setInterval(update, 1000);
+    }
+
+    function startAutoPlay() {
+      isAutoPlaying = true;
+      sessionStorage.setItem("wedding_autoplay", "true");
+      updateAutoPlayUI();
+      clearInterval(progressTimer);
+      progressValue = 0;
+
+      progressTimer = setInterval(() => {
+        if (!isAutoPlaying) return;
+        progressValue += 50;
+        const pct = Math.min((progressValue / SLIDE_DURATION) * 100, 100);
+        updateProgressBars(pct);
+
+        if (progressValue >= SLIDE_DURATION) {
+          progressValue = 0;
+          clearInterval(progressTimer);
+          nextSlide(false);
+        }
+      }, 50);
+    }
+
+    function pauseAutoPlay() {
+      isAutoPlaying = false;
+      sessionStorage.setItem("wedding_autoplay", "false");
+      clearInterval(progressTimer);
+      updateAutoPlayUI();
+    }
+
+    function toggleAutoPlay() {
+      if (isAutoPlaying) pauseAutoPlay();
+      else startAutoPlay();
+    }
+
+    function updateAutoPlayUI() {
+      document.getElementById("autoplay-icon").textContent = isAutoPlaying ? "⏸" : "▶";
+      document.getElementById("autoplay-label").textContent = isAutoPlaying ? "自動播放中" : "手動模式";
+    }
+
+    function updateProgressBars(currentPct) {
+      const fills = document.querySelectorAll(".progress-fill");
+      fills.forEach((bar, idx) => {
+        if (idx < currentSlide) bar.style.width = "100%";
+        else if (idx === currentSlide) bar.style.width = `${currentPct}%`;
+        else bar.style.width = "0%";
+      });
+    }
+
+    function goToSlide(index, manual = false) {
+      if (index < 0 || index >= totalSlides) return;
+      if (manual) pauseAutoPlay();
+      saveMusicState();
+      if (index !== currentSlide && PAGE_ROUTES[index]) {
+        window.location.href = PAGE_ROUTES[index];
+      }
+    }
+
+    function nextSlide(manual = false) {
+      if (currentSlide < totalSlides - 1) goToSlide(currentSlide + 1, manual);
+    }
+
+    function prevSlide(manual = false) {
+      if (currentSlide > 0) goToSlide(currentSlide - 1, manual);
+    }
+
+    /* 【修改點 4】原本的 setupTouchSwipe() 函式已整個移除 */
+
+    function saveMusicState() {
+      const audio = document.getElementById("bgm-audio");
+      sessionStorage.setItem("wedding_music", isMusicPlaying ? "true" : "false");
+      if (audio && !isNaN(audio.currentTime)) {
+        sessionStorage.setItem("wedding_music_time", audio.currentTime.toString());
+      }
+    }
+
+    function restoreMusicState() {
+      if (sessionStorage.getItem("wedding_music") === "true") {
+        const audio = document.getElementById("bgm-audio");
+        const savedTime = parseFloat(sessionStorage.getItem("wedding_music_time") || "0");
+        if (!isNaN(savedTime) && savedTime > 0) audio.currentTime = savedTime;
+        playMusic();
+      }
+    }
+
+    function playMusic() {
+      const audio = document.getElementById("bgm-audio");
+      const icon = document.getElementById("music-icon");
+      if (!audio.src) return;
+      audio.play().then(() => {
+        isMusicPlaying = true;
+        sessionStorage.setItem("wedding_music", "true");
+        icon.classList.add("music-spinning");
+      }).catch(() => {});
+    }
+
+    function toggleMusic() {
+      const audio = document.getElementById("bgm-audio");
+      const icon = document.getElementById("music-icon");
+      if (isMusicPlaying) {
+        audio.pause();
+        isMusicPlaying = false;
+        sessionStorage.setItem("wedding_music", "false");
+        icon.classList.remove("music-spinning");
+      } else {
+        playMusic();
+      }
+    }
+  </script>
+</body>
+</html>

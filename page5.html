@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>喜宴時間與地點｜文青手寫電子喜帖</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="shared.css" />
+  <script src="config.js"></script>
+  <style>
+    body, h1, h2, h3, p, span, button, div, a {
+      font-family: 'LXGW WenKai TC', 'DFKai-SB', 'BiauKai', cursive, serif;
+    }
+    .font-hand-en {
+      font-family: 'Alex Brush', cursive !important;
+    }
+    .font-en {
+      font-family: 'Cormorant Garamond', serif !important;
+    }
+
+    /* 單頁上下捲動容器樣式（滑動只捲動畫面，不換頁） */
+    .page-scroll-container {
+      height: 100vh;
+      height: 100dvh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+    }
+    .page-scroll-container::-webkit-scrollbar {
+      width: 4px;
+    }
+    .page-scroll-container::-webkit-scrollbar-thumb {
+      background: rgba(184, 147, 86, 0.45);
+      border-radius: 9999px;
+    }
+    .page-scroll-container::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    /* 手繪植物微風晃動 */
+    .botanical-art {
+      pointer-events: none;
+      transform-origin: center;
+      animation: gentleSway 5.5s ease-in-out infinite;
+    }
+    @keyframes gentleSway {
+      0%, 100% { transform: rotate(-2deg) translateY(0); }
+      50% { transform: rotate(3deg) translateY(-4px); }
+    }
+
+    /* 左上方囍字徽章：固定傾斜 -15 度並帶有呼吸縮放 */
+    .xi-badge-tilt {
+      pointer-events: none;
+      transform-origin: center;
+      animation: xiTiltBreath 3.5s ease-in-out infinite;
+    }
+    @keyframes xiTiltBreath {
+      0%, 100% { transform: rotate(-15deg) scale(0.96); }
+      50% { transform: rotate(-15deg) scale(1.06); }
+    }
+
+    /* 側邊水墨大囍字微浮動 */
+    .xi-side-big {
+      pointer-events: none;
+      user-select: none;
+      animation: sideBigFloat 5.4s ease-in-out infinite;
+    }
+    @keyframes sideBigFloat {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-5px) rotate(1.5deg); }
+    }
+
+    /* 水墨城堡微呼吸浮動 */
+    .castle-ink-float {
+      pointer-events: none;
+      transform-origin: center center;
+      animation: castleBreath 6.2s ease-in-out infinite;
+    }
+    @keyframes castleBreath {
+      0%, 100% { transform: translateY(0) scale(0.99); }
+      50% { transform: translateY(-3px) scale(1.015); }
+    }
+
+    /* 花瓣飄動 */
+    .floating-petal {
+      pointer-events: none;
+      animation: petalFloat 6s ease-in-out infinite;
+    }
+    @keyframes petalFloat {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-7px) rotate(12deg); }
+    }
+  </style>
+</head>
+<body>
+  <audio id="bgm-audio" loop preload="auto"></audio>
+
+  <main id="touch-stage" class="page-scroll-container relative w-full max-w-[440px] paper-texture shadow-2xl border-x border-[#B89356]/45">
+
+    <div class="relative w-full min-h-full flex flex-col justify-between overflow-x-hidden pb-3">
+
+      <!-- 頂部 6 格播放進度條 -->
+      <div id="story-progress-bars" class="sticky top-2 mx-4 z-40 flex gap-1.5">
+        <div class="h-[2.5px] flex-1 bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div>
+        <div class="h-[2.5px] flex-1 bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div>
+        <div class="h-[2.5px] flex-1 bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div>
+        <div class="h-[2.5px] flex-1 bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div>
+        <div class="h-[2.5px] flex-1 bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div>
+        <div class="h-[2.5px] flex-1 bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div>
+      </div>
+
+      <!-- 右上角控制列 -->
+      <div class="absolute top-5 right-4 z-40 flex items-center gap-2">
+        <button id="autoplay-toggle-btn" onclick="toggleAutoPlay()" title="切換自動播放／手動模式"
+          class="px-2.5 h-8 rounded-full bg-[#F3E8D8]/90 backdrop-blur-sm border border-[#B89356] shadow-sm flex items-center gap-1 text-[11px] text-[#7A1C24] hover:scale-105 transition">
+          <span id="autoplay-icon">⏸</span>
+          <span id="autoplay-label">自動播放中</span>
+        </button>
+
+        <button onclick="toggleMusic()" title="開啟/暫停背景音樂"
+          class="w-8 h-8 rounded-full bg-[#F3E8D8]/90 backdrop-blur-sm border border-[#B89356] shadow-sm flex items-center justify-center text-[#7A1C24] hover:scale-105 transition">
+          <svg id="music-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+        </button>
+      </div>
+
+      <!-- 頁首 -->
+      <header class="pt-4 px-6 flex items-center justify-between z-20">
+        <span class="font-en text-xs tracking-[0.25em] text-[#8A6834] uppercase">Banquet Info</span>
+      </header>
+
+      <!-- ===================================================================
+           第 5 頁：收緊紅框區間距，讓地圖與底部按鈕靠近一點
+           =================================================================== -->
+      <section class="relative flex-1 flex flex-col justify-start px-5 pt-0.5 pb-1.5 gap-2 z-10">
+
+        <!-- 左上角手繪樹枝與葉片 -->
+        <svg class="botanical-art absolute -left-3 top-0 w-24 h-28 opacity-80 z-0" viewBox="0 0 110 130" fill="none">
+          <path d="M10 115 C24 80,46 48,82 16" stroke="#7A8768" stroke-width="1.25" stroke-linecap="round"/>
+          <path d="M26 84 C12 76,12 62,28 68 C34 71,31 80,26 84Z" fill="#AEB89C" fill-opacity=".55" stroke="#7A8768" stroke-width=".9"/>
+          <path d="M44 58 C58 56,66 46,52 42 C45 40,42 50,44 58Z" fill="#98A684" fill-opacity=".55" stroke="#7A8768" stroke-width=".9"/>
+        </svg>
+
+        <!-- 左上杏粉色小花 -->
+        <svg class="botanical-art absolute left-6 top-8 w-9 h-9 opacity-85 z-0" style="animation-delay: -0.8s;" viewBox="0 0 48 48" fill="none">
+          <ellipse cx="24" cy="10" rx="5" ry="7.5" fill="#F8C8A8" stroke="#D9946A" stroke-width="0.9"/>
+          <ellipse cx="35.5" cy="15.5" rx="5" ry="7.5" transform="rotate(51 35.5 15.5)" fill="#FAD6BE" stroke="#D9946A" stroke-width="0.9"/>
+          <ellipse cx="38" cy="28" rx="5" ry="7.5" transform="rotate(102 38 28)" fill="#F8C8A8" stroke="#D9946A" stroke-width="0.9"/>
+          <ellipse cx="30" cy="38" rx="5" ry="7.5" transform="rotate(154 30 38)" fill="#FAD6BE" stroke="#D9946A" stroke-width="0.9"/>
+          <ellipse cx="18" cy="38" rx="5" ry="7.5" transform="rotate(-154 18 38)" fill="#F8C8A8" stroke="#D9946A" stroke-width="0.9"/>
+          <ellipse cx="10" cy="28" rx="5" ry="7.5" transform="rotate(-102 10 28)" fill="#FAD6BE" stroke="#D9946A" stroke-width="0.9"/>
+          <ellipse cx="12.5" cy="15.5" rx="5" ry="7.5" transform="rotate(-51 12.5 15.5)" fill="#F8C8A8" stroke="#D9946A" stroke-width="0.9"/>
+          <circle cx="24" cy="24" r="4" fill="#F6E0B8" stroke="#C5904B" stroke-width="0.8"/>
+        </svg>
+
+        <!-- 左上白粉花瓣 -->
+        <svg class="floating-petal absolute left-24 top-10 w-5 h-5 opacity-90 z-10" style="animation-delay: -1.3s;" viewBox="0 0 36 36" fill="none">
+          <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#FFFDF9" stroke="#D8C8B4" stroke-width="1"/>
+        </svg>
+        <svg class="floating-petal absolute left-20 top-14 w-4 h-4 opacity-85 z-10" style="animation-delay: -2.5s;" viewBox="0 0 36 36" fill="none">
+          <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#F7CBD3" stroke="#D48E9D" stroke-width="0.9"/>
+        </svg>
+
+        <!-- 右上角手繪三株放射小草 -->
+        <svg class="botanical-art absolute right-2 top-11 w-14 h-12 opacity-80 z-0" style="animation-delay: -1.4s;" viewBox="0 0 64 56" fill="none">
+          <path d="M24 46 C20 32,14 22,8 14" stroke="#7A8768" stroke-width="1.2" stroke-linecap="round"/>
+          <path d="M32 46 C32 28,34 18,38 8" stroke="#8C997A" stroke-width="1.2" stroke-linecap="round"/>
+          <path d="M40 46 C46 34,52 26,58 20" stroke="#7A8768" stroke-width="1.2" stroke-linecap="round"/>
+          <path d="M21 30 C13 27,11 20,22 23Z" fill="#AEB89C" fill-opacity=".5" stroke="#7A8768" stroke-width=".85"/>
+          <path d="M42 32 C50 29,53 23,43 26Z" fill="#98A684" fill-opacity=".5" stroke="#7A8768" stroke-width=".85"/>
+        </svg>
+
+        <!-- 右上粉藍色與杏色花瓣 -->
+        <svg class="floating-petal absolute right-5 top-6 w-6 h-6 opacity-90 z-10" style="animation-delay: -2.1s;" viewBox="0 0 36 36" fill="none">
+          <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#C5DFF2" stroke="#7FAAC9" stroke-width="1"/>
+          <path d="M18 9C18 16 18 22 18 28" stroke="#8FB6D4" stroke-width="0.7" stroke-dasharray="2 2"/>
+        </svg>
+        <svg class="floating-petal absolute right-14 top-12 w-4 h-4 opacity-90 z-10" style="animation-delay: -0.9s;" viewBox="0 0 36 36" fill="none">
+          <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#FAD6BE" stroke="#D9946A" stroke-width="0.9"/>
+        </svg>
+
+        <!-- 標題區 -->
+        <div class="relative text-center z-20 mt-0.5">
+          <p class="font-en text-[11px] tracking-[0.28em] text-[#8A6834] uppercase">Wedding Banquet</p>
+          <h2 class="text-xl font-bold tracking-[0.16em] text-[#3E3227]">喜宴時間與地點</h2>
+          <div class="w-12 h-[1px] bg-[#B89356] mx-auto mt-1"></div>
+        </div>
+
+        <!-- =================================================================
+             中段主體：收緊紅框區間距
+             ================================================================= -->
+        <div class="relative flex flex-col gap-2 z-10">
+
+          <!-- 1. 淡雅水墨暈染童話城堡 ＋ 粉色與杏色花瓣點綴 -->
+          <div class="relative w-full flex justify-center items-center z-10 pointer-events-none">
+
+            <!-- 城堡左側：粉色與杏色飄落花瓣 -->
+            <svg class="floating-petal absolute left-6 top-5 w-5 h-5 opacity-90" style="animation-delay: -0.6s;" viewBox="0 0 36 36" fill="none">
+              <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#F7CBD3" stroke="#D48E9D" stroke-width="0.95"/>
+            </svg>
+            <svg class="floating-petal absolute left-11 top-15 w-4 h-4 opacity-90" style="animation-delay: -1.8s;" viewBox="0 0 36 36" fill="none">
+              <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#F8C8A8" stroke="#D9946A" stroke-width="0.9"/>
+            </svg>
+
+            <!-- 城堡右側：杏色與粉色飄落花瓣 -->
+            <svg class="floating-petal absolute right-7 top-4 w-5 h-5 opacity-90" style="animation-delay: -1.2s;" viewBox="0 0 36 36" fill="none">
+              <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#FAD6BE" stroke="#D9946A" stroke-width="0.95"/>
+            </svg>
+            <svg class="floating-petal absolute right-12 top-15 w-4 h-4 opacity-90" style="animation-delay: -2.4s;" viewBox="0 0 36 36" fill="none">
+              <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#FCE0E5" stroke="#D48E9D" stroke-width="0.9"/>
+            </svg>
+
+            <!-- 水墨童話城堡 -->
+            <svg class="castle-ink-float w-[285px] h-[132px] opacity-94" viewBox="0 0 320 154" fill="none" aria-label="水墨童話城堡插畫">
+              <defs>
+                <linearGradient id="inkWallMain" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#8A6834" stop-opacity="0.35"/>
+                  <stop offset="68%" stop-color="#A6845C" stop-opacity="0.22"/>
+                  <stop offset="100%" stop-color="#EADCC8" stop-opacity="0.04"/>
+                </linearGradient>
+                <linearGradient id="inkWallSide" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#7D5A38" stop-opacity="0.27"/>
+                  <stop offset="75%" stop-color="#B89356" stop-opacity="0.14"/>
+                  <stop offset="100%" stop-color="#EADCC8" stop-opacity="0.02"/>
+                </linearGradient>
+                <linearGradient id="inkRoof" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#7A1C24" stop-opacity="0.33"/>
+                  <stop offset="100%" stop-color="#8A6834" stop-opacity="0.28"/>
+                </linearGradient>
+                <radialGradient id="inkMist" cx="50%" cy="60%" r="50%">
+                  <stop offset="0%" stop-color="#C7A882" stop-opacity="0.28"/>
+                  <stop offset="100%" stop-color="#EADCC8" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+
+              <ellipse cx="160" cy="98" rx="138" ry="44" fill="url(#inkMist)"/>
+              <ellipse cx="92" cy="112" rx="70" ry="24" fill="url(#inkMist)"/>
+              <ellipse cx="228" cy="112" rx="70" ry="24" fill="url(#inkMist)"/>
+
+              <rect x="62" y="78" width="18" height="62" fill="url(#inkWallSide)" stroke="#9C7A49" stroke-width="0.85" stroke-opacity="0.55"/>
+              <polygon points="59,78 71,52 83,78" fill="url(#inkRoof)" stroke="#8A6834" stroke-width="0.9" stroke-opacity="0.65"/>
+              <line x1="71" y1="52" x2="71" y2="44" stroke="#8A6834" stroke-width="0.9" stroke-opacity="0.65"/>
+
+              <rect x="240" y="78" width="18" height="62" fill="url(#inkWallSide)" stroke="#9C7A49" stroke-width="0.85" stroke-opacity="0.55"/>
+              <polygon points="237,78 249,52 261,78" fill="url(#inkRoof)" stroke="#8A6834" stroke-width="0.9" stroke-opacity="0.65"/>
+              <line x1="249" y1="52" x2="249" y2="44" stroke="#8A6834" stroke-width="0.9" stroke-opacity="0.65"/>
+
+              <rect x="90" y="66" width="28" height="76" fill="url(#inkWallSide)" stroke="#8A6834" stroke-width="0.95" stroke-opacity="0.65"/>
+              <polygon points="86,66 104,34 122,66" fill="url(#inkRoof)" stroke="#8A6834" stroke-width="1" stroke-opacity="0.7"/>
+              <line x1="104" y1="34" x2="104" y2="25" stroke="#8A6834" stroke-width="1" stroke-opacity="0.7"/>
+              <path d="M104 25 L112 28 L104 31 Z" fill="#7A1C24" fill-opacity="0.35"/>
+              <path d="M100 84 A4 4 0 0 1 108 84 L108 94 L100 94 Z" fill="#FAF4EB" fill-opacity="0.65" stroke="#8A6834" stroke-width="0.7"/>
+
+              <rect x="202" y="66" width="28" height="76" fill="url(#inkWallSide)" stroke="#8A6834" stroke-width="0.95" stroke-opacity="0.65"/>
+              <polygon points="198,66 216,34 234,66" fill="url(#inkRoof)" stroke="#8A6834" stroke-width="1" stroke-opacity="0.7"/>
+              <line x1="216" y1="34" x2="216" y2="25" stroke="#8A6834" stroke-width="1" stroke-opacity="0.7"/>
+              <path d="M216 25 L224 28 L216 31 Z" fill="#7A1C24" fill-opacity="0.35"/>
+              <path d="M212 84 A4 4 0 0 1 220 84 L220 94 L212 94 Z" fill="#FAF4EB" fill-opacity="0.65" stroke="#8A6834" stroke-width="0.7"/>
+
+              <rect x="80" y="98" width="160" height="44" fill="url(#inkWallSide)" stroke="#8A6834" stroke-width="0.85" stroke-opacity="0.55"/>
+
+              <rect x="134" y="48" width="52" height="94" fill="url(#inkWallMain)" stroke="#8A6834" stroke-width="1.1" stroke-opacity="0.75"/>
+              <polygon points="128,48 160,10 192,48" fill="url(#inkRoof)" stroke="#8A6834" stroke-width="1.1" stroke-opacity="0.8"/>
+              <line x1="160" y1="10" x2="160" y2="2" stroke="#8A6834" stroke-width="1.1" stroke-opacity="0.8"/>
+              <path d="M160 2 L171 5.5 L160 9 Z" fill="#7A1C24" fill-opacity="0.45"/>
+
+              <circle cx="160" cy="64" r="6.5" fill="#FAF4EB" fill-opacity="0.7" stroke="#8A6834" stroke-width="0.9"/>
+              <circle cx="160" cy="64" r="3.5" stroke="#B89356" stroke-width="0.6" stroke-dasharray="1.5 1.5"/>
+              <path d="M146 87 A5 5 0 0 1 156 87 L156 99 L146 99 Z" fill="#FAF4EB" fill-opacity="0.65" stroke="#8A6834" stroke-width="0.8"/>
+              <path d="M164 87 A5 5 0 0 1 174 87 L174 99 L164 99 Z" fill="#FAF4EB" fill-opacity="0.65" stroke="#8A6834" stroke-width="0.8"/>
+
+              <path d="M149 142 L149 118 A11 11 0 0 1 171 118 L171 142 Z" fill="#FAF4EB" fill-opacity="0.78" stroke="#8A6834" stroke-width="1"/>
+
+              <path d="M44 42 Q49 38 53 42 Q57 38 62 42" stroke="#8A6834" stroke-width="0.9" stroke-opacity="0.55" fill="none" stroke-linecap="round"/>
+              <path d="M260 34 Q264 31 267 34 Q270 31 274 34" stroke="#8A6834" stroke-width="0.85" stroke-opacity="0.5" fill="none" stroke-linecap="round"/>
+              <circle cx="132" cy="24" r="1.3" fill="#B89356" fill-opacity="0.6"/>
+              <circle cx="188" cy="22" r="1.5" fill="#B89356" fill-opacity="0.6"/>
+            </svg>
+          </div>
+
+          <!-- 2. 【資訊欄與地圖群組】 -->
+          <div class="relative flex flex-col gap-1.5 z-20">
+
+            <!-- 右側水墨淡金色大囍字（最下層 z-0） -->
+            <div class="xi-side-big"
+              style="position:absolute; right:-42px; top:82px; font-size:178px; line-height:1; font-weight:bold; color:rgba(138,104,52,0.16); z-index:0;"
+              aria-hidden="true">囍</div>
+
+            <!-- 左側手繪草葉 -->
+            <svg class="botanical-art absolute -left-4 top-34 w-12 h-16 opacity-80 z-0" style="animation-delay: -1.9s;" viewBox="0 0 56 76" fill="none">
+              <path d="M14 66 C18 46,26 28,38 12" stroke="#7A8768" stroke-width="1.15" stroke-linecap="round"/>
+              <path d="M18 48 C8 43,8 33,20 38Z" fill="#AEB89C" fill-opacity=".5" stroke="#7A8768" stroke-width=".85"/>
+              <path d="M25 32 C35 30,40 22,29 21Z" fill="#98A684" fill-opacity=".5" stroke="#7A8768" stroke-width=".85"/>
+            </svg>
+
+            <!-- 喜宴資訊卡片 -->
+            <div class="relative z-20">
+              <svg class="xi-badge-tilt absolute -left-2.5 -top-5 w-[54px] h-[54px] opacity-95 z-30"
+                viewBox="0 0 72 72" fill="none" aria-label="喜宴資訊奶茶金囍字徽章">
+                <circle cx="36" cy="36" r="30.5" fill="#EAD7C0" fill-opacity=".96" stroke="#A6845C" stroke-width="1.6"/>
+                <circle cx="36" cy="36" r="26" stroke="#C7A882" stroke-width="1" stroke-dasharray="2.5 2"/>
+                <text x="36" y="45" text-anchor="middle" font-size="27" font-weight="bold" fill="#7D5A38">囍</text>
+              </svg>
+
+              <svg class="botanical-art absolute -right-1 -top-4 w-11 h-11 opacity-85 z-30" style="animation-delay: -1.1s;" viewBox="0 0 60 60" fill="none">
+                <path d="M48 52 C42 36, 32 24, 16 12" stroke="#7A8768" stroke-width="1.2" stroke-linecap="round"/>
+                <path d="M38 36 C50 32, 50 22, 36 26Z" fill="#AEB89C" fill-opacity=".55" stroke="#7A8768" stroke-width=".85"/>
+                <circle cx="16" cy="12" r="3.5" fill="#F8C8A8" stroke="#D9946A" stroke-width=".8"/>
+              </svg>
+              <svg class="floating-petal absolute right-8 -top-3 w-4 h-4 opacity-90 z-30" style="animation-delay: -1.5s;" viewBox="0 0 36 36" fill="none">
+                <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#F7CBD3" stroke="#D48E9D" stroke-width="0.95"/>
+              </svg>
+
+              <div class="bg-[#FAF4EB]/95 border border-[#B89356]/80 rounded-2xl px-4 py-3 shadow-md space-y-1.5 text-[13.5px]">
+                <div class="flex items-center justify-end border-b border-[#B89356]/30 pb-1 mb-0.5">
+                  <span class="font-hand-en text-[15px] text-[#8A6834]">Save Our Special Day</span>
+                </div>
+
+                <div class="flex items-start gap-2.5">
+                  <span class="text-[#7A1C24] font-bold shrink-0 tracking-wider">日期｜</span>
+                  <span id="info-date" class="text-[#3E3227] font-bold"></span>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <span class="text-[#7A1C24] font-bold shrink-0 tracking-wider">時間｜</span>
+                  <span id="info-time" class="text-[#3E3227]"></span>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <span class="text-[#7A1C24] font-bold shrink-0 tracking-wider">地點｜</span>
+                  <div>
+                    <p id="info-venue" class="font-bold text-[#3E3227]"></p>
+                    <p id="info-address" class="text-xs text-[#6B5A48] mt-0.5"></p>
+                  </div>
+                </div>
+
+                <!-- 位於「地點」與「穿搭」中間的停車資訊欄位 -->
+                <div class="flex items-start gap-2.5">
+                  <span class="text-[#7A1C24] font-bold shrink-0 tracking-wider">停車｜</span>
+                  <div class="text-xs text-[#3E3227] space-y-0.5 leading-relaxed">
+                    <p id="parking-name" class="font-bold text-[#3E3227]">台北君悅酒店地下停車場（Grand Hyatt Taipei Parking）</p>
+                    <p id="parking-address" class="text-[#6B5A48]">台北市信義區松壽路 2 號</p>
+                    <p id="parking-discount-notice" class="text-red-700 font-bold">
+                      ※ 喜宴賓客可折抵 4 小時停車費
+                    </p>
+                    <a id="parking-map-link"
+                      href="https://www.google.com/maps/search/?api=1&query=%E5%8F%B0%E5%8C%97%E5%90%9B%E6%82%A6%E9%85%92%E5%BA%97%E5%81%9A%E8%BB%8A%E5%A0%B4+%E5%8F%B0%E5%8C%97%E5%B8%82%E4%BF%A1%E7%BE%A9%E5%8D%80%E6%9D%BE%E5%A3%BD%E8%B7%AF2%E8%99%9F"
+                      target="_blank" rel="noopener noreferrer"
+                      class="inline-flex items-center gap-1 text-[#7A1C24] underline underline-offset-4 hover:text-[#9E2A35] font-bold pt-0.5 transition">
+                      <span>📍 查看停車場 Google Map</span>
+                      <span>↗</span>
+                    </a>
+                  </div>
+                </div>
+
+                <div class="flex items-start gap-2.5">
+                  <span class="text-[#7A1C24] font-bold shrink-0 tracking-wider">穿搭｜</span>
+                  <span id="info-dress" class="text-xs text-[#6B5A48] leading-relaxed"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 【紅框區調整點 A】Google 地圖卡片（mt-1.5 拉近距離） -->
+            <div class="relative mt-4 z-20">
+              <svg class="floating-petal absolute -left-2.5 -top-3.5 w-5 h-5 opacity-95 z-30" style="animation-delay: -0.7s;" viewBox="0 0 36 36" fill="none">
+                <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#B8D4E8" stroke="#89B4D4" stroke-width="1"/>
+              </svg>
+              <svg class="floating-petal absolute left-2.5 -top-4 w-4 h-4 opacity-95 z-30" style="animation-delay: -1.8s;" viewBox="0 0 36 36" fill="none">
+                <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#F7CBD3" stroke="#D48E9D" stroke-width="0.95"/>
+              </svg>
+              <svg class="floating-petal absolute left-7 -top-3 w-4 h-4 opacity-90 z-30" style="animation-delay: -2.6s;" viewBox="0 0 36 36" fill="none">
+                <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#FAD6BE" stroke="#D9946A" stroke-width="0.9"/>
+              </svg>
+
+              <svg class="floating-petal absolute -right-2 bottom-9 w-5 h-5 opacity-95 z-30" style="animation-delay: -2.3s;" viewBox="0 0 36 36" fill="none">
+                <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#F8C8A8" stroke="#D9946A" stroke-width="0.95"/>
+              </svg>
+
+              <div class="w-full rounded-2xl overflow-hidden border border-[#B89356]/85 shadow-md bg-[#FAF4EB] p-1.5">
+                <div class="rounded-xl overflow-hidden border border-[#B89356]/40">
+                  <iframe id="google-map-iframe" src="" width="100%" height="140" style="border:0;" allowfullscreen="" loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"></iframe>
+                  <a id="google-map-link" href="#" target="_blank" rel="noopener noreferrer"
+                    style="background: linear-gradient(160deg, #DFCBB2 0%, #D3BA9B 100%);"
+                    class="block w-full py-2 text-center text-xs font-bold tracking-[0.22em] text-[#7A1C24] hover:brightness-95 border-t border-[#B89356]/50 transition">
+                    📍 開啟 Google 地圖導航
+                  </a>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- 【紅框區調整點 B】底部左右手繪花草與花瓣裝飾（縮小高度 h-[30px] mt-0.5，拉近地圖與按鈕距離） -->
+        <div class="relative h-[30px] mt-0.5 pointer-events-none z-30">
+          <svg class="botanical-art absolute left-0 bottom-0 w-12 h-9 opacity-90" style="animation-delay: -1.2s;" viewBox="0 0 64 56" fill="none">
+            <path d="M24 46 C20 32,14 22,8 14" stroke="#7A8768" stroke-width="1.25" stroke-linecap="round"/>
+            <path d="M32 46 C32 28,34 18,38 8" stroke="#8C997A" stroke-width="1.25" stroke-linecap="round"/>
+            <path d="M40 46 C46 34,52 26,58 20" stroke="#7A8768" stroke-width="1.25" stroke-linecap="round"/>
+            <path d="M21 30 C13 27,11 20,22 23Z" fill="#AEB89C" fill-opacity=".6" stroke="#7A8768" stroke-width=".9"/>
+            <path d="M42 32 C50 29,53 23,43 26Z" fill="#98A684" fill-opacity=".6" stroke="#7A8768" stroke-width=".9"/>
+          </svg>
+          <svg class="botanical-art absolute -left-1 bottom-2 w-9 h-9 opacity-90" style="animation-delay: -2.1s;" viewBox="0 0 60 60" fill="none">
+            <path d="M48 52 C42 36, 32 24, 16 12" stroke="#7A8768" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M38 36 C50 32, 50 22, 36 26Z" fill="#AEB89C" fill-opacity=".6" stroke="#7A8768" stroke-width=".9"/>
+            <circle cx="16" cy="12" r="3.5" fill="#F8C8A8" stroke="#D9946A" stroke-width=".85"/>
+          </svg>
+
+          <svg class="floating-petal absolute right-28 bottom-0.5 w-3.5 h-3.5 opacity-95" style="animation-delay: -1.4s;" viewBox="0 0 36 36" fill="none">
+            <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#FAD6BE" stroke="#D9946A" stroke-width="0.9"/>
+          </svg>
+          <svg class="floating-petal absolute right-22 bottom-1 w-4 h-4 opacity-95" style="animation-delay: -0.5s;" viewBox="0 0 36 36" fill="none">
+            <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#F7CBD3" stroke="#D48E9D" stroke-width="0.95"/>
+          </svg>
+          <svg class="floating-petal absolute right-15 bottom-1.5 w-3.5 h-3.5 opacity-90" style="animation-delay: -1.9s;" viewBox="0 0 36 36" fill="none">
+            <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#E2EFF8" stroke="#9EC2DC" stroke-width="1"/>
+          </svg>
+
+          <svg class="botanical-art absolute -right-1 bottom-0 w-[84px] h-[42px] opacity-90" style="animation-delay: -1.7s;" viewBox="0 0 115 90" fill="none">
+            <path d="M105 83 C91 65,78 46,61 13" stroke="#7F8D70" stroke-width="1.35" stroke-linecap="round"/>
+            <path d="M92 66 C107 61,109 49,95 53 C89 56,88 62,92 66Z" fill="#A8B49A" fill-opacity=".65" stroke="#7A8768" stroke-width="1"/>
+            <path d="M81 47 C66 44,61 33,76 35 C83 37,85 42,81 47Z" fill="#BBC4A9" fill-opacity=".7" stroke="#7A8768" stroke-width="1"/>
+            <path d="M72 29 C85 27,88 16,75 18 C68 20,67 25,72 29Z" fill="#98A684" fill-opacity=".65" stroke="#7A8768" stroke-width="1"/>
+          </svg>
+        </div>
+
+        <!-- 【紅框區調整點 C】底部導覽按鈕列（mt-1 讓按鈕靠近紅框花草區） -->
+        <div class="relative flex gap-3 mt-1 text-center z-20">
+          <button onclick="prevSlide(false)"
+            class="px-5 py-2.5 rounded-full border border-[#B89356] text-[#7A1C24] text-xs tracking-[0.2em] bg-[#F3E8D8]/90 hover:bg-[#EADCC8] transition">
+            上一頁
+          </button>
+          <button onclick="nextSlide(false)"
+            class="flex-1 py-2.5 rounded-full bg-[#7A1C24] text-[#F3E8D8] text-sm tracking-[0.22em] shadow-md hover:bg-[#9E2A35] transition">
+            回覆出席意願
+          </button>
+        </div>
+      </section>
+
+      <footer class="py-1 text-center z-20">
+        <span class="font-en text-[11px] tracking-[0.25em] text-[#8A6834]/80">FOREVER &amp; ALWAYS</span>
+      </footer>
+
+    </div><!-- 結束內部捲動內容包裝層 -->
+  </main>
+
+  <script>
+    let currentSlide = 4;
+    const totalSlides = 6;
+    let isAutoPlaying = true;
+    let progressTimer = null;
+    let progressValue = 0;
+    const SLIDE_DURATION = 15000;
+    let isMusicPlaying = false;
+
+    const PAGE_ROUTES = [
+      "index.html",
+      "page2.html",
+      "page3.html",
+      "page4.html",
+      "page5.html",
+      "page6.html"
+    ];
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const cfg = typeof WEDDING_CONFIG !== "undefined" ? WEDDING_CONFIG : {};
+      if (cfg.banquetInfo) {
+        const info = cfg.banquetInfo;
+        document.getElementById("info-date").textContent = info.dateFull || "";
+        document.getElementById("info-time").textContent = info.timeDetail || "";
+        document.getElementById("info-venue").textContent = info.venueName || "";
+        document.getElementById("info-address").textContent = info.address || "";
+        document.getElementById("info-dress").textContent = info.dressCode || "";
+        document.getElementById("google-map-iframe").src = info.mapEmbedUrl || "";
+        document.getElementById("google-map-link").href = info.mapDirectUrl || "#";
+
+        // 停車資訊支援從 banquetInfo 或 WEDDING_CONFIG 覆蓋
+        if (info.parkingName || cfg.parkingName) {
+          document.getElementById("parking-name").textContent = info.parkingName || cfg.parkingName;
+        }
+        if (info.parkingAddress || cfg.parkingAddress) {
+          document.getElementById("parking-address").textContent = info.parkingAddress || cfg.parkingAddress;
+        }
+        if (info.parkingDiscount || cfg.parkingDiscount) {
+          document.getElementById("parking-discount-notice").textContent = `※ ${info.parkingDiscount || cfg.parkingDiscount}`;
+        }
+        if (info.parkingMapUrl || cfg.parkingMapUrl) {
+          document.getElementById("parking-map-link").href = info.parkingMapUrl || cfg.parkingMapUrl;
+        } else {
+          const lotQuery = encodeURIComponent(
+            `${document.getElementById("parking-name").textContent} ${document.getElementById("parking-address").textContent}`
+          );
+          document.getElementById("parking-map-link").href = `https://www.google.com/maps/search/?api=1&query=${lotQuery}`;
+        }
+      }
+
+      const audio = document.getElementById("bgm-audio");
+      if (cfg.BGM_URL) audio.src = cfg.BGM_URL;
+
+      updateProgressBars(0);
+      restoreMusicState();
+
+      if (sessionStorage.getItem("wedding_autoplay") !== "false") {
+        startAutoPlay();
+      } else {
+        pauseAutoPlay();
+      }
+    });
+
+    function startAutoPlay() {
+      isAutoPlaying = true;
+      sessionStorage.setItem("wedding_autoplay", "true");
+      updateAutoPlayUI();
+      clearInterval(progressTimer);
+      progressValue = 0;
+
+      progressTimer = setInterval(() => {
+        if (!isAutoPlaying) return;
+        progressValue += 50;
+        const pct = Math.min((progressValue / SLIDE_DURATION) * 100, 100);
+        updateProgressBars(pct);
+
+        if (progressValue >= SLIDE_DURATION) {
+          progressValue = 0;
+          clearInterval(progressTimer);
+          nextSlide(false);
+        }
+      }, 50);
+    }
+
+    function pauseAutoPlay() {
+      isAutoPlaying = false;
+      sessionStorage.setItem("wedding_autoplay", "false");
+      clearInterval(progressTimer);
+      updateAutoPlayUI();
+    }
+
+    function toggleAutoPlay() {
+      if (isAutoPlaying) pauseAutoPlay();
+      else startAutoPlay();
+    }
+
+    function updateAutoPlayUI() {
+      document.getElementById("autoplay-icon").textContent = isAutoPlaying ? "⏸" : "▶";
+      document.getElementById("autoplay-label").textContent = isAutoPlaying ? "自動播放中" : "手動模式";
+    }
+
+    function updateProgressBars(currentPct) {
+      const fills = document.querySelectorAll(".progress-fill");
+      fills.forEach((bar, idx) => {
+        if (idx < currentSlide) bar.style.width = "100%";
+        else if (idx === currentSlide) bar.style.width = `${currentPct}%`;
+        else bar.style.width = "0%";
+      });
+    }
+
+    function goToSlide(index, manual = false) {
+      if (index < 0 || index >= totalSlides) return;
+      if (manual) pauseAutoPlay();
+      saveMusicState();
+      if (index !== currentSlide && PAGE_ROUTES[index]) {
+        window.location.href = PAGE_ROUTES[index];
+      }
+    }
+
+    function nextSlide(manual = false) {
+      if (currentSlide < totalSlides - 1) goToSlide(currentSlide + 1, manual);
+    }
+
+    function prevSlide(manual = false) {
+      if (currentSlide > 0) goToSlide(currentSlide - 1, manual);
+    }
+
+    function saveMusicState() {
+      const audio = document.getElementById("bgm-audio");
+      sessionStorage.setItem("wedding_music", isMusicPlaying ? "true" : "false");
+      if (audio && !isNaN(audio.currentTime)) {
+        sessionStorage.setItem("wedding_music_time", audio.currentTime.toString());
+      }
+    }
+
+    function restoreMusicState() {
+      if (sessionStorage.getItem("wedding_music") === "true") {
+        const audio = document.getElementById("bgm-audio");
+        const savedTime = parseFloat(sessionStorage.getItem("wedding_music_time") || "0");
+        if (!isNaN(savedTime) && savedTime > 0) audio.currentTime = savedTime;
+        playMusic();
+      }
+    }
+
+    function playMusic() {
+      const audio = document.getElementById("bgm-audio");
+      const icon = document.getElementById("music-icon");
+      if (!audio.src) return;
+      audio.play().then(() => {
+        isMusicPlaying = true;
+        sessionStorage.setItem("wedding_music", "true");
+        icon.classList.add("music-spinning");
+      }).catch(() => {});
+    }
+
+    function toggleMusic() {
+      const audio = document.getElementById("bgm-audio");
+      const icon = document.getElementById("music-icon");
+      if (isMusicPlaying) {
+        audio.pause();
+        isMusicPlaying = false;
+        sessionStorage.setItem("wedding_music", "false");
+        icon.classList.remove("music-spinning");
+      } else {
+        playMusic();
+      }
+    }
+  </script>
+</body>
+</html>

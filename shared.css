@@ -1,0 +1,73 @@
+@import url('https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=LXGW+WenKai+TC:wght@300;400;700&family=Noto+Serif+TC:wght@400;600;700&display=swap');
+
+:root {
+  --bg-paper: #EADCC8;
+  --gold-primary: #B89356;
+  --gold-light: #DFC7A2;
+  --gold-dark: #8A6834;
+  --crimson-deep: #7A1C24;
+  --crimson-rose: #9E2A35;
+  --text-main: #3E3227;
+  --text-muted: #6B5A48;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #D6C3A9;
+  color: var(--text-main);
+  font-family: 'LXGW WenKai TC', 'DFKai-SB', 'BiauKai', cursive, serif;
+  overflow: hidden;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.font-hand-zh {
+  font-family: 'LXGW WenKai TC', 'DFKai-SB', 'BiauKai', cursive, serif;
+}
+
+.paper-texture {
+  background-color: var(--bg-paper);
+  background-image:
+    radial-gradient(rgba(168, 132, 86, 0.13) 1px, transparent 0),
+    radial-gradient(rgba(122, 28, 36, 0.04) 1px, transparent 0),
+    linear-gradient(155deg, #F2E7D7 0%, #E6D5BE 55%, #DECAAE 100%);
+  background-size: 26px 26px, 37px 37px, 100% 100%;
+  background-position: 0 0, 13px 13px, 0 0;
+}
+
+.font-hand-en {
+  font-family: 'Alex Brush', cursive;
+}
+
+.font-en {
+  font-family: 'Cormorant Garamond', serif;
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.music-spinning {
+  animation: spinSlow 7s linear infinite;
+}
+
+.petal {
+  position: fixed;
+  top: -30px;
+  pointer-events: none;
+  z-index: 60;
+  animation: fallPetal linear forwards;
+}
+@keyframes fallPetal {
+  0% { transform: translateY(0) rotate(0deg) translateX(0); opacity: 0.9; }
+  50% { transform: translateY(50vh) rotate(180deg) translateX(22px); }
+  100% { transform: translateY(105vh) rotate(360deg) translateX(-18px); opacity: 0; }
+}
