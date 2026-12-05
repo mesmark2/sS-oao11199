@@ -22,11 +22,28 @@ body {
   background-color: #D6C3A9;
   color: var(--text-main);
   font-family: 'LXGW WenKai TC', 'DFKai-SB', 'BiauKai', cursive, serif;
-  overflow: hidden;
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   justify-content: center;
   align-items: center;
+}
+
+/* 手機版畫面：取消外框置中留白，改為貼頂無深色橫條 */
+@media (max-width: 480px) {
+  body {
+    display: block !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    background-color: #EFE3D2 !important;
+  }
+
+  #touch-stage {
+    max-width: 100% !important;
+    width: 100% !important;
+    border-left: none !important;
+    border-right: none !important;
+  }
 }
 
 .font-hand-zh {
