@@ -11,8 +11,9 @@ const WEDDING_CONFIG = {
   weddingTime24h: "18:00", // 倒數計時目標時間（24小時制）
   coverSubtitle: "誠摯邀請您見證我們的幸福時刻",
 
-  // 3. 背景音樂（將 MP3 命名為 music.mp3 放在同一資料夾，或填入網址）
-  BGM_URL: "https://github.com/mesmark2/sS-oao11199/blob/master/music.mp3",
+  // 3. 背景音樂（請確認 GitHub 根目錄的音樂檔名確實為 bgm.mp3）
+  BGM_URL: "./bgm.mp3",
+  BGM_START_TIME: 4, // 打開信封後從第 4 秒開始播放
 
   // 4. Google 表單連結（第 6 頁點擊「是」後開啟）
   GOOGLE_FORM_URL: "https://forms.google.com/",
@@ -61,6 +62,10 @@ const WEDDING_CONFIG = {
     timeDetail: "17:30 迎賓酒會 ｜ 18:00 準時開席",
     venueName: "台北君悅酒店 · 凱悅廳",
     address: "台北市信義區松壽路 2 號 3 樓",
+    parkingName: "台北君悅酒店地下停車場（Grand Hyatt Taipei Parking）",
+    parkingAddress: "台北市信義區松壽路 2 號",
+    parkingDiscount: "喜宴賓客可折抵 4 小時停車費",
+    parkingMapUrl: "https://www.google.com/maps/search/?api=1&query=%E5%8F%B0%E5%8C%97%E5%90%9B%E6%82%A6%E9%85%92%E5%BA%97%E5%81%9C%E8%BB%8A%E5%A0%B4+%E5%8F%B0%E5%8C%97%E5%B8%82%E4%BF%A1%E7%BE%A9%E5%8D%80%E6%9D%BE%E5%A3%BD%E8%B7%AF2%E8%99%9F",
     dressCode: "大地色系 / 優雅正裝（避開純白禮服）",
     mapEmbedUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3614.933616301431!2d121.56062307595633!3d25.036324838197296!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3442abb6da80a7ad%3A0xacc4d11dc963103c!2z5Y-w5YyX5ZCb5oKF6YWS5bqX!5e0!3m2!1szh-TW!2stw!4v1700000000000!5m2!1szh-TW!2stw",
     mapDirectUrl: "https://maps.google.com/?q=台北君悅酒店"

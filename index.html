@@ -545,7 +545,7 @@
           </svg>
 
           <!-- ===============================================================
-               1. 【上半部】左上大直式新郎單獨照（65%）＋ 右側新郎名牌
+1. 【上半部】左上大直式新郎單獨照（65%）＋ 右側新郎名牌
                =============================================================== -->
           <div class="relative w-full flex items-start justify-between z-20">
             <!-- 左上直式新郎單獨照 -->
@@ -581,7 +581,7 @@
           </div>
 
           <!-- ===============================================================
-               2. 【下半部】左側新娘名牌 ＋ 右下大直式新娘單獨照（65%）
+2. 【下半部】左側新娘名牌 ＋ 右下大直式新娘單獨照（65%）
                =============================================================== -->
           <div class="relative w-full -mt-4 flex items-start justify-between z-20">
             <!-- 左側新娘名牌區塊 -->
@@ -709,7 +709,9 @@
       brideImg.src = cfg.bridePhoto || cfg.storyPhoto2 || fallbackImg;
 
       const audio = document.getElementById("bgm-audio");
-      if (cfg.BGM_URL) audio.src = cfg.BGM_URL;
+      if (cfg.BGM_URL) {
+        audio.src = cfg.BGM_URL;
+      }
 
       // 信封尚未開啟前鎖定外層捲動，避免在信封畫面上下滑動到底下內容
       const stage = document.getElementById("touch-stage");
@@ -725,12 +727,56 @@
       }
     });
 
-    // 點擊信封拆封：兩段式翻摺蓋子＋抽卡＋1000ms 撒花＋3100ms 啟動自動播放並開放單頁上下捲動
+    // 從指定秒數（預設讀取 config.js 的 BGM_START_TIME，未設定則為第 4 秒）開始播放
+    function playMusicFromOffset(customOffset) {
+      const audio = document.getElementById("bgm-audio");
+      const icon = document.getElementById("music-icon");
+      const cfg = typeof WEDDING_CONFIG !== "undefined" ? WEDDING_CONFIG : {};
+      const startSec = typeof customOffset === "number"
+        ? customOffset
+        : (typeof cfg.BGM_START_TIME === "number" ? cfg.BGM_START_TIME : 4);
+
+      if (!audio) return;
+      if (!audio.src && cfg.BGM_URL) {
+        audio.src = cfg.BGM_URL;
+      }
+      if (!audio.src) return;
+
+      const startPlaybackAtOffset = () => {
+        try {
+          if (typeof startSec === "number" && startSec >= 0) {
+            audio.currentTime = startSec;
+          }
+        } catch (e) {}
+
+        audio.play().then(() => {
+          // 部分瀏覽器在 play() 後需再確認一次 currentTime 是否在起播秒數
+          try {
+            if (typeof startSec === "number" && startSec > 0 && audio.currentTime < startSec - 0.5) {
+              audio.currentTime = startSec;
+            }
+          } catch (e) {}
+          isMusicPlaying = true;
+          sessionStorage.setItem("wedding_music", "true");
+          sessionStorage.setItem("wedding_music_started", "true");
+          if (icon) icon.classList.add("music-spinning");
+        }).catch(() => {});
+      };
+
+      if (audio.readyState >= 1) {
+        startPlaybackAtOffset();
+      } else {
+        audio.addEventListener("loadedmetadata", startPlaybackAtOffset, { once: true });
+        audio.load();
+      }
+    }
+
+    // 點擊信封拆封：兩段式翻摺蓋子＋抽卡＋從第 4 秒開始播音樂＋1000ms 撒花＋3100ms 啟動自動播放
     function openEnvelope() {
       const env = document.getElementById("envelope-overlay");
       if (!env || env.classList.contains("opened")) return;
       env.classList.add("opened");
-      playMusic();
+      playMusicFromOffset();
 
       setTimeout(() => {
         spawnPetals(24);
@@ -743,15 +789,22 @@
       }, 3100);
     }
 
-    // 隨時重播信封開法
+    // 隨時重播信封開法（重播拆封時也會重置並從第 4 秒重新起播）
     function replayEnvelopeAnimation() {
       const env = document.getElementById("envelope-overlay");
       const stage = document.getElementById("touch-stage");
+      const audio = document.getElementById("bgm-audio");
       if (!env) return;
       pauseAutoPlay();
       if (stage) {
         stage.scrollTop = 0;
         stage.style.overflowY = "hidden";
+      }
+      if (audio) {
+        audio.pause();
+        isMusicPlaying = false;
+        const icon = document.getElementById("music-icon");
+        if (icon) icon.classList.remove("music-spinning");
       }
       env.classList.remove("opened");
       void env.offsetWidth;
@@ -860,22 +913,33 @@
     function playMusic() {
       const audio = document.getElementById("bgm-audio");
       const icon = document.getElementById("music-icon");
-      if (!audio.src) return;
+      if (!audio || !audio.src) return;
+
+      // 若尚未開始播放過且目前時間接近 0，直接從第 4 秒開始
+      const cfg = typeof WEDDING_CONFIG !== "undefined" ? WEDDING_CONFIG : {};
+      const startSec = typeof cfg.BGM_START_TIME === "number" ? cfg.BGM_START_TIME : 4;
+      if (sessionStorage.getItem("wedding_music_started") !== "true" && audio.currentTime < startSec) {
+        playMusicFromOffset(startSec);
+        return;
+      }
+
       audio.play().then(() => {
         isMusicPlaying = true;
         sessionStorage.setItem("wedding_music", "true");
-        icon.classList.add("music-spinning");
+        sessionStorage.setItem("wedding_music_started", "true");
+        if (icon) icon.classList.add("music-spinning");
       }).catch(() => {});
     }
 
     function toggleMusic() {
       const audio = document.getElementById("bgm-audio");
       const icon = document.getElementById("music-icon");
+      if (!audio) return;
       if (isMusicPlaying) {
         audio.pause();
         isMusicPlaying = false;
         sessionStorage.setItem("wedding_music", "false");
-        icon.classList.remove("music-spinning");
+        if (icon) icon.classList.remove("music-spinning");
       } else {
         playMusic();
       }
