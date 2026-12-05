@@ -12,7 +12,7 @@ const WEDDING_CONFIG = {
   coverSubtitle: "誠摯邀請您見證我們的幸福時刻",
 
   // 3. 背景音樂（將 MP3 命名為 music.mp3 放在同一資料夾，或填入網址）
-  BGM_URL: "music.mp3",
+  BGM_URL: "https://github.com/mesmark2/sS-oao11199/blob/master/music.mp3",
 
   // 4. Google 表單連結（第 6 頁點擊「是」後開啟）
   GOOGLE_FORM_URL: "https://forms.google.com/",
