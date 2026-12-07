@@ -4,38 +4,35 @@ const WEDDING_CONFIG = {
   groomEnName: "Jun-Bang",
   brideName: "陳泱如",
   brideEnName: "Yang-Ru",
-  scrollSealText: "囍", // 卷軸中央印章文字
+  scrollSealText: "囍",
 
-  // 2. 婚禮日期與首頁標語（第 4 頁日曆與倒數計時會自動讀取此日期）
-  weddingDateDisplay: "2026 . 12 . 26 (六)",
-  weddingTime24h: "18:00", // 倒數計時目標時間（24小時制）
+  // 2. 婚禮日期與首頁標語（已同步更新為 2027 . 01 . 30，第 4 頁日曆與倒數會自動讀取）
+  weddingDateDisplay: "2027 . 01 . 30 (六)",
+  weddingTime24h: "12:00",
   coverSubtitle: "誠摯邀請您見證我們的幸福時刻",
 
-  // 3. 背景音樂（請確認 GitHub 根目錄的音樂檔名確實為 bgm.mp3）
+  // 3. 背景音樂
   BGM_URL: "./bgm.mp3",
-  BGM_START_TIME: 4, // 打開信封後從第 4 秒開始播放
+  BGM_START_TIME: 4,
 
-  // 4. Google 表單連結（第 6 頁點擊「是」後開啟）
+  // 4. Google 表單連結
   GOOGLE_FORM_URL: "https://forms.google.com/",
 
-  // 5. 各頁照片設定（可填網址，或放同一資料夾填寫檔名如 "groom.jpg"）
-  groomPhoto: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=700&q=85", // 新郎單獨照
-  bridePhoto: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=700&q=85", // 新娘單獨照
-  coverPhoto: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=85",
-  storyPhoto1: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=600&q=80",
-  storyPhoto2: "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=600&q=80",
+  // 5. 各頁照片設定（放在同一層資料夾，直接寫 ./檔名.jpg，免填網址）
+  groomPhoto: "./groom.jpg",
+  bridePhoto: "./bride.jpg",
+  coverPhoto: "./cover.jpg",
+  storyPhoto1: "./story1.jpg",
+  storyPhoto2: "./story2.jpg",
   galleryPhotos: [
-    { url: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=700&q=80", caption: "執子之手" },
-    { url: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=700&q=80", caption: "微風與你" },
-    { url: "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=700&q=80", caption: "餘生皆甜" },
-    { url: "https://images.unsplash.com/photo-1529636798458-92182e662485?auto=format&fit=crop&w=700&q=80", caption: "命中注定" }
+    { url: "./gallery1.jpg", caption: "執子之手" },
+    { url: "./gallery2.jpg", caption: "微風與你" },
+    { url: "./gallery3.jpg", caption: "餘生皆甜" },
+    { url: "./gallery4.jpg", caption: "命中注定" }
   ],
-  // 第 4 頁（婚禮日曆頁）專屬拍立得照片與圖說
-  calendarPhoto: "https://images.unsplash.com/photo-1529636798458-92182e662485?auto=format&fit=crop&w=800&q=85",
+  calendarPhoto: "./calendar.jpg",
   calendarCaption: "許下今生約定",
-
-  // 第 6 頁（RSVP 邀請頁）專屬滿版背景照片（獨立不與前幾頁重複）
-  rsvpPhoto: "https://images.unsplash.com/photo-1591604466107-ec97de577aff?auto=format&fit=crop&w=900&q=85",
+  rsvpPhoto: "./rsvp.jpg",
 
   // 6. 愛情故事時間軸（第 2 頁）
   stories: [
@@ -58,16 +55,16 @@ const WEDDING_CONFIG = {
 
   // 7. 喜宴資訊與 Google 地圖（第 5 頁）
   banquetInfo: {
-    dateFull: "2026 年 12 月 26 日（星期六）",
-    timeDetail: "17:30 迎賓酒會 ｜ 18:00 準時開席",
-    venueName: "台北君悅酒店 · 凱悅廳",
-    address: "台北市信義區松壽路 2 號 3 樓",
-    parkingName: "台北君悅酒店地下停車場（Grand Hyatt Taipei Parking）",
-    parkingAddress: "台北市信義區松壽路 2 號",
+    dateFull: "2027 年 01 月 30 日（星期六）",
+    timeDetail: "11:30 迎賓入場 ｜ 12:00 準時開席",
+    venueName: "蘭克斯特 Lancaster House",
+    address: "臺中市北屯區松竹里崇德路二段347號",
+    parkingName: "松竹停車場",
+    parkingAddress: "臺中市北屯區松竹里梅川東路五段與崇德六路口",
     parkingDiscount: "喜宴賓客可折抵 4 小時停車費",
-    parkingMapUrl: "https://www.google.com/maps/search/?api=1&query=%E5%8F%B0%E5%8C%97%E5%90%9B%E6%82%A6%E9%85%92%E5%BA%97%E5%81%9C%E8%BB%8A%E5%A0%B4+%E5%8F%B0%E5%8C%97%E5%B8%82%E4%BF%A1%E7%BE%A9%E5%8D%80%E6%9D%BE%E5%A3%BD%E8%B7%AF2%E8%99%9F",
+    parkingMapUrl: "https://www.google.com/maps/place/%E6%9D%BE%E7%AB%B9%E5%81%9C%E8%BB%8A%E5%A0%B4/@24.1801985,120.6805018,17z/data=!3m1!4b1!4m6!3m5!1s0x346917c6c8fe4185:0x9315754bf277599!8m2!3d24.1801985!4d120.6830767!16s%2Fg%2F11c6t8g5f6?authuser=0&entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D",
     dressCode: "大地色系 / 優雅正裝（避開純白禮服）",
-    mapEmbedUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3614.933616301431!2d121.56062307595633!3d25.036324838197296!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3442abb6da80a7ad%3A0xacc4d11dc963103c!2z5Y-w5YyX5ZCb5oKF6YWS5bqX!5e0!3m2!1szh-TW!2stw!4v1700000000000!5m2!1szh-TW!2stw",
-    mapDirectUrl: "https://maps.google.com/?q=台北君悅酒店"
+    mapEmbedUrl: "https://maps.google.com/maps?q=蘭克斯特+Lancaster+House+臺中市北屯區崇德路二段347號&hl=zh-TW&z=16&output=embed",
+    mapDirectUrl: "https://www.google.com/maps/place/%E8%98%AD%E5%85%8B%E6%96%AF%E7%89%B9+Lancaster+House/@24.1788446,120.6831899,17z/data=!3m1!4b1!4m6!3m5!1s0x346917c2f3a8466b:0xb810e32976768e49!8m2!3d24.1788446!4d120.6857648!16s%2Fg%2F11smxxj_b5?authuser=0&entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D"
   }
 };
