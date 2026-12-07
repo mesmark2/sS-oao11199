@@ -86,7 +86,7 @@
     #photo-lightbox {
       display: none;
       opacity: 0;
-      transition: opacity 0.28s ease;
+      transition: opacity 0.25s ease;
     }
     #photo-lightbox.show {
       display: flex;
@@ -120,13 +120,13 @@
 
       <!-- 右上角控制列（若由 index.html 外層載入會自動隱藏，改用外層常駐音樂控制） -->
       <div id="subpage-top-controls" class="absolute top-5 right-4 z-40 flex items-center gap-2">
-        <button id="autoplay-toggle-btn" onclick="toggleAutoPlay()" title="切換自動播放／手動模式"
+        <button type="button" id="autoplay-toggle-btn" onclick="toggleAutoPlay()" title="切換自動播放／手動模式"
           class="px-2.5 h-8 rounded-full bg-[#F3E8D8]/90 backdrop-blur-sm border border-[#B89356] shadow-sm flex items-center gap-1 text-[11px] text-[#7A1C24] hover:scale-105 transition">
           <span id="autoplay-icon">⏸</span>
           <span id="autoplay-label">自動播放中</span>
         </button>
 
-        <button onclick="toggleMusic()" title="開啟/暫停背景音樂"
+        <button type="button" onclick="toggleMusic()" title="開啟/暫停背景音樂"
           class="w-8 h-8 rounded-full bg-[#F3E8D8]/90 backdrop-blur-sm border border-[#B89356] shadow-sm flex items-center justify-center text-[#7A1C24] hover:scale-105 transition">
           <svg id="music-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M9 18V5l12-2v13"></path>
@@ -170,7 +170,7 @@
         </div>
 
         <!-- 中段四宮格拍立得寫真區 -->
-        <div class="relative my-auto py-1 z-10">
+        <div class="relative my-auto py-1 z-20">
 
           <!-- 左上角紅圈位置：奶茶金圓形「囍」字呼吸徽章 -->
           <svg class="xi-badge-breath absolute -left-2 -top-3 w-[56px] h-[56px] opacity-95 z-30"
@@ -191,7 +191,7 @@
             aria-hidden="true">囍</div>
 
           <!-- 四宮格照片網格 -->
-          <div class="relative grid grid-cols-2 gap-3 z-10">
+          <div class="relative grid grid-cols-2 gap-3 z-20">
 
             <!-- 第 1 張：執子之手 -->
             <div onclick="openPhotoLightbox(document.getElementById('p3-photo1').src, document.getElementById('p3-cap1').textContent)"
@@ -276,14 +276,14 @@
         </div>
 
         <!-- 底部導覽按鈕列（無論自動或手動點擊，音樂都由外層持續播放不中斷） -->
-        <div class="relative pt-1 mt-1 pb-0.5 flex items-center gap-3 z-20">
-          <button onclick="prevSlide(false)"
-            class="px-5 py-2 rounded-full border border-[#B89356] text-[#7A1C24] text-xs tracking-[0.2em] bg-[#F3E8D8]/90 hover:bg-[#EADCC8] transition">
+        <div class="relative pt-1 mt-1 pb-0.5 flex items-center gap-3 z-30">
+          <button type="button" onclick="prevSlide(true)"
+            class="px-5 py-2 rounded-full border border-[#B89356] text-[#7A1C24] text-xs tracking-[0.2em] bg-[#F3E8D8]/90 hover:bg-[#EADCC8] transition cursor-pointer">
             上一頁
           </button>
 
-          <button onclick="nextSlide(false)"
-            class="flex-1 py-2 rounded-full bg-[#7A1C24] text-[#F3E8D8] text-sm tracking-[0.22em] shadow-md hover:bg-[#9E2A35] transition">
+          <button type="button" onclick="nextSlide(true)"
+            class="flex-1 py-2 rounded-full bg-[#7A1C24] text-[#F3E8D8] text-sm tracking-[0.22em] shadow-md hover:bg-[#9E2A35] transition cursor-pointer">
             查看婚禮日曆
           </button>
         </div>
@@ -293,13 +293,13 @@
         <span class="font-en text-[11px] tracking-[0.25em] text-[#8A6834]/80">FOREVER &amp; ALWAYS</span>
       </footer>
 
-    </div><!-- 結束內部捲動內容包裝層 -->
+    </div>
 
     <!-- 照片點擊放大預覽燈箱 -->
     <div id="photo-lightbox" onclick="closePhotoLightbox()"
       class="fixed inset-0 z-50 bg-black/80 flex-col items-center justify-center p-4 cursor-zoom-out">
       <div onclick="event.stopPropagation()" class="relative max-w-[400px] w-full flex flex-col items-center cursor-default">
-        <button onclick="closePhotoLightbox()"
+        <button type="button" onclick="closePhotoLightbox()"
           class="self-end mb-2 px-3 py-1 rounded-full bg-[#F3E8D8] text-[#7A1C24] text-xs font-bold shadow-md hover:bg-[#EADCC8] transition">
           ✕ 關閉放大
         </button>
@@ -312,7 +312,6 @@
   </main>
 
   <script>
-    // 若由 index.html 外層框架載入，將換頁與計時器交由外層統一控制，音樂永遠不中斷
     const isEmbedded = (window.parent && window.parent !== window);
     if (isEmbedded) {
       window.addEventListener("DOMContentLoaded", () => {
@@ -330,7 +329,6 @@
     let isAutoPlaying = true;
     let progressTimer = null;
     let progressValue = 0;
-    // 每頁換頁秒數為 10 秒（10000 毫秒）
     const SLIDE_DURATION = 10000;
     let isMusicPlaying = false;
 
@@ -385,19 +383,33 @@
 
     function openPhotoLightbox(url, caption = "") {
       if (!url) return;
-      if (isEmbedded && typeof window.parent.pauseAutoPlay === "function") {
-        window.parent.pauseAutoPlay();
-      } else {
-        pauseAutoPlay();
+      if (isEmbedded) {
+        try {
+          if (window.parent && typeof window.parent.openPhotoLightbox === "function") {
+            window.parent.openPhotoLightbox(url, caption);
+          }
+          window.parent.postMessage({ type: "OPEN_LIGHTBOX", url, caption }, "*");
+        } catch (e) {}
+        return;
       }
+      pauseAutoPlay();
       const lb = document.getElementById("photo-lightbox");
       document.getElementById("lightbox-img").src = url;
       document.getElementById("lightbox-caption").textContent = caption || "點擊空白處關閉";
-      lb.classList.add("show");
+      if (lb) {
+        lb.style.display = "flex";
+        requestAnimationFrame(() => lb.classList.add("show"));
+      }
     }
 
     function closePhotoLightbox() {
-      document.getElementById("photo-lightbox").classList.remove("show");
+      const lb = document.getElementById("photo-lightbox");
+      if (lb) {
+        lb.classList.remove("show");
+        setTimeout(() => {
+          if (!lb.classList.contains("show")) lb.style.display = "none";
+        }, 250);
+      }
     }
 
     function startAutoPlay() {
@@ -455,9 +467,14 @@
       });
     }
 
-    function goToSlide(index, manual = false) {
-      if (isEmbedded && typeof window.parent.goToSlide === "function") {
-        window.parent.goToSlide(index, manual);
+    function goToSlide(index, manual = true) {
+      if (isEmbedded) {
+        try {
+          if (window.parent && typeof window.parent.goToSlide === "function") {
+            window.parent.goToSlide(index, manual);
+          }
+          window.parent.postMessage({ type: "NAVIGATE", action: "goto", index }, "*");
+        } catch (e) {}
         return;
       }
       if (index < 0 || index >= totalSlides) return;
@@ -468,17 +485,27 @@
       }
     }
 
-    function nextSlide(manual = false) {
-      if (isEmbedded && typeof window.parent.nextSlide === "function") {
-        window.parent.nextSlide(manual);
+    function nextSlide(manual = true) {
+      if (isEmbedded) {
+        try {
+          if (window.parent && typeof window.parent.nextSlide === "function") {
+            window.parent.nextSlide(manual);
+          }
+          window.parent.postMessage({ type: "NAVIGATE", action: "next" }, "*");
+        } catch (e) {}
         return;
       }
       if (currentSlide < totalSlides - 1) goToSlide(currentSlide + 1, manual);
     }
 
-    function prevSlide(manual = false) {
-      if (isEmbedded && typeof window.parent.prevSlide === "function") {
-        window.parent.prevSlide(manual);
+    function prevSlide(manual = true) {
+      if (isEmbedded) {
+        try {
+          if (window.parent && typeof window.parent.prevSlide === "function") {
+            window.parent.prevSlide(manual);
+          }
+          window.parent.postMessage({ type: "NAVIGATE", action: "prev" }, "*");
+        } catch (e) {}
         return;
       }
       if (currentSlide > 0) goToSlide(currentSlide - 1, manual);
