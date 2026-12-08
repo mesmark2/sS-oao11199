@@ -612,9 +612,13 @@
     let currentSlide = 0;
     const totalSlides = 6;
     let isAutoPlaying = false;
+    let wasAutoPlayingBeforeLightbox = false;
+    let isPausedForLightbox = false;
+    let isSwitchingSlide = false;
     let progressTimer = null;
     let progressValue = 0;
     const SLIDE_DURATION = 10000;
+    const EXTENDED_DURATION = 13000;
     let isMusicPlaying = false;
 
     const PAGE_ROUTES = [
@@ -655,7 +659,6 @@
       return 0;
     }
 
-    // 背景靜默預載其餘頁面照片，減少翻頁延遲
     function preloadWeddingPhotos(cfg) {
       if (!cfg || typeof window.Image === "undefined") return;
       const urls = [];
@@ -726,16 +729,16 @@
           env.style.display = "none";
         }
         if (stage) stage.style.overflowY = "auto";
+        currentSlide = 0;
         goToSlide(initialIndex, true);
       } else {
         if (stage) stage.style.overflowY = "hidden";
         updateProgressBars(0);
-      }
-
-      if (sessionStorage.getItem("wedding_autoplay") === "true" && initialIndex < totalSlides - 1) {
-        startAutoPlay();
-      } else {
-        updateAutoPlayUI();
+        if (sessionStorage.getItem("wedding_autoplay") === "true") {
+          startAutoPlay();
+        } else {
+          updateAutoPlayUI();
+        }
       }
 
       preloadWeddingPhotos(cfg);
@@ -800,8 +803,10 @@
       const stage = document.getElementById("touch-stage");
       const audio = document.getElementById("bgm-audio");
       if (!env) return;
-      pauseAutoPlay();
+      wasAutoPlayingBeforeLightbox = false;
+      isPausedForLightbox = false;
       goToSlide(0, true);
+      pauseAutoPlay();
       if (stage) {
         stage.scrollTop = 0;
         stage.style.overflowY = "hidden";
@@ -827,13 +832,11 @@
     }
 
     function goToSlide(index, manual = false) {
-      if (index < 0 || index >= totalSlides) return;
+      if (index < 0 || index >= totalSlides || isSwitchingSlide) return;
+      isSwitchingSlide = true;
+      wasAutoPlayingBeforeLightbox = false;
+      isPausedForLightbox = false;
       clearInterval(progressTimer);
-      if (manual) {
-        isAutoPlaying = false;
-        sessionStorage.setItem("wedding_autoplay", "false");
-        updateAutoPlayUI();
-      }
 
       currentSlide = index;
       sessionStorage.setItem("wedding_current_slide", String(index));
@@ -857,19 +860,24 @@
         page1.style.display = "flex";
         page1.classList.remove("hidden");
         if (stage) stage.scrollTop = 0;
+        isSwitchingSlide = false;
       } else {
         page1.style.display = "none";
         page1.classList.add("hidden");
         subFrame.classList.remove("hidden");
         subFrame.style.display = "block";
-        subFrame.src = `${PAGE_ROUTES[index]}?embedded=1`;
-        if (stage) stage.scrollTop = 0;
+        subFrame.src = "about:blank";
+        requestAnimationFrame(() => {
+          subFrame.src = `${PAGE_ROUTES[index]}?embedded=1`;
+          if (stage) stage.scrollTop = 0;
+          isSwitchingSlide = false;
+        });
       }
 
       if (index === totalSlides - 1) {
         pauseAutoPlay();
         updateProgressBars(100);
-      } else if (isAutoPlaying && !manual) {
+      } else {
         startAutoPlay();
       }
     }
@@ -890,6 +898,8 @@
     }
 
     function showRsvpGreeting() {
+      wasAutoPlayingBeforeLightbox = false;
+      isPausedForLightbox = false;
       pauseAutoPlay();
       const modal = document.getElementById("rsvp-greeting-modal");
       if (modal) {
@@ -908,26 +918,41 @@
       }
     }
 
-    function startAutoPlay() {
-      if (currentSlide >= totalSlides - 1) return;
-      isAutoPlaying = true;
-      sessionStorage.setItem("wedding_autoplay", "true");
-      updateAutoPlayUI();
+    function runProgressInterval() {
       clearInterval(progressTimer);
-      progressValue = 0;
+      const activeDuration = (currentSlide === 1 || currentSlide === 2) ? EXTENDED_DURATION : SLIDE_DURATION;
+      updateProgressBars(Math.min((progressValue / activeDuration) * 100, 100));
 
       progressTimer = setInterval(() => {
         if (!isAutoPlaying) return;
         progressValue += 50;
-        const pct = Math.min((progressValue / SLIDE_DURATION) * 100, 100);
+        const pct = Math.min((progressValue / activeDuration) * 100, 100);
         updateProgressBars(pct);
 
-        if (progressValue >= SLIDE_DURATION) {
+        if (progressValue >= activeDuration) {
           progressValue = 0;
           clearInterval(progressTimer);
           nextSlide(false);
         }
       }, 50);
+    }
+
+    function startAutoPlay() {
+      if (currentSlide >= totalSlides - 1) return;
+      isAutoPlaying = true;
+      sessionStorage.setItem("wedding_autoplay", "true");
+      updateAutoPlayUI();
+      progressValue = 0;
+      runProgressInterval();
+    }
+
+    // 關閉燈箱後使用此函式：保留先前累積的 progressValue，繼續往下跑
+    function resumeAutoPlay() {
+      if (currentSlide >= totalSlides - 1) return;
+      isAutoPlaying = true;
+      sessionStorage.setItem("wedding_autoplay", "true");
+      updateAutoPlayUI();
+      runProgressInterval();
     }
 
     function pauseAutoPlay() {
@@ -991,9 +1016,15 @@
       }
     }
 
+    // 點圖放大：暫停換頁計時，保留目前進度時間
     function openPhotoLightbox(url, caption = "") {
       if (!url) return;
-      pauseAutoPlay();
+      wasAutoPlayingBeforeLightbox = isAutoPlaying;
+      isPausedForLightbox = isAutoPlaying;
+      clearInterval(progressTimer);
+      isAutoPlaying = false;
+      updateAutoPlayUI();
+
       const lb = document.getElementById("photo-lightbox");
       const img = document.getElementById("lightbox-img");
       const cap = document.getElementById("lightbox-caption");
@@ -1005,6 +1036,7 @@
       }
     }
 
+    // 關閉相片：從暫停的時間點繼續播放（不歸零）
     function closePhotoLightbox() {
       const lb = document.getElementById("photo-lightbox");
       if (lb) {
@@ -1012,6 +1044,12 @@
         setTimeout(() => {
           if (!lb.classList.contains("show")) lb.style.display = "none";
         }, 250);
+      }
+      const shouldResume = wasAutoPlayingBeforeLightbox || isPausedForLightbox;
+      wasAutoPlayingBeforeLightbox = false;
+      isPausedForLightbox = false;
+      if (shouldResume && currentSlide < totalSlides - 1) {
+        resumeAutoPlay();
       }
     }
 

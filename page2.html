@@ -19,7 +19,6 @@ body,h1,h2,h3,p,span,button,div {
   font-family:'Cormorant Garamond',serif!important;
 }
 
-/* 單頁上下捲動容器樣式（滑動只捲動畫面，不換頁） */
 .page-scroll-container {
   height: 100vh;
   height: 100dvh;
@@ -61,7 +60,6 @@ body,h1,h2,h3,p,span,button,div {
   50% { transform:scale(1.06); }
 }
 
-/* 左上方無框水墨大囍字微浮動 */
 .xi-side-big {
   pointer-events:none;
   user-select:none;
@@ -114,7 +112,6 @@ class="page-scroll-container relative w-full max-w-[440px] paper-texture shadow-
 
 <div class="relative w-full min-h-full flex flex-col overflow-x-hidden">
 
-<!-- 頂部 6 格進度條（若由 index.html 外層載入會自動隱藏，改用外層統一進度條） -->
 <div id="story-progress-bars"
 class="sticky top-2 mx-4 z-40 flex gap-1.5">
   <div class="h-[2.5px] flex-1 bg-[#B89356]/30 rounded-full overflow-hidden">
@@ -137,16 +134,15 @@ class="sticky top-2 mx-4 z-40 flex gap-1.5">
   </div>
 </div>
 
-<!-- 右上角控制（若由 index.html 外層載入會自動隱藏，改用外層常駐音樂控制） -->
 <div id="subpage-top-controls" class="absolute top-5 right-4 z-40 flex items-center gap-2">
-  <button id="autoplay-toggle-btn"
+  <button type="button" id="autoplay-toggle-btn"
   onclick="toggleAutoPlay()"
   class="px-2.5 h-8 rounded-full bg-[#F3E8D8]/90 border border-[#B89356] shadow-sm flex items-center gap-1 text-[11px] text-[#7A1C24]">
     <span id="autoplay-icon">⏸</span>
     <span id="autoplay-label">自動播放中</span>
   </button>
 
-  <button onclick="toggleMusic()"
+  <button type="button" onclick="toggleMusic()"
   class="w-8 h-8 rounded-full bg-[#F3E8D8]/90 border border-[#B89356] shadow-sm flex items-center justify-center text-[#7A1C24]">
     <svg id="music-icon" class="w-4 h-4"
     viewBox="0 0 24 24" fill="none"
@@ -158,18 +154,15 @@ class="sticky top-2 mx-4 z-40 flex gap-1.5">
   </button>
 </div>
 
-<!-- 頁首 -->
 <header class="pt-4 px-6 flex items-center justify-between z-10">
   <span class="font-en text-xs tracking-[0.25em] text-[#8A6834]">
     OUR STORY
   </span>
 </header>
 
-<!-- 愛情故事主頁 -->
 <section id="slide-1"
 class="relative flex-1 flex flex-col px-4 pt-0.5 pb-3">
 
-  <!-- 左上植物裝飾 -->
   <svg class="botanical-art absolute -left-3 top-0 w-24 h-28 opacity-80 z-10"
   viewBox="0 0 110 130" fill="none">
     <path d="M10 115 C24 80,46 48,82 16"
@@ -182,12 +175,10 @@ class="relative flex-1 flex flex-col px-4 pt-0.5 pb-3">
     stroke="#7A8768"/>
   </svg>
 
-  <!-- 【無框水墨淡金色大囍字，置於最下層 z-0】 -->
   <div class="xi-side-big"
   style="position:absolute; left:-24px; top:56px; font-size:205px; line-height:1; font-weight:bold; color:rgba(138,104,52,0.18); z-index:0;"
   aria-hidden="true">囍</div>
 
-  <!-- 右上植物 -->
   <svg class="botanical-art absolute right-2 top-12 w-14 h-12 opacity-80 z-10"
   viewBox="0 0 64 56" fill="none">
     <path d="M24 46 C20 32,14 22,8 14"
@@ -202,14 +193,12 @@ class="relative flex-1 flex flex-col px-4 pt-0.5 pb-3">
     fill="#98A684" fill-opacity=".5" stroke="#7A8768"/>
   </svg>
 
-  <!-- 花瓣 -->
   <svg class="floating-petal absolute right-3 top-6 w-7 h-7 opacity-80 z-10"
   viewBox="0 0 36 36" fill="none">
     <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z"
     fill="#FAD6BE" stroke="#D9946A"/>
   </svg>
 
-  <!-- 標題 -->
   <div class="text-center z-20">
     <p class="font-en text-[11px] tracking-[0.28em] text-[#8A6834]">
       OUR LOVE STORY
@@ -220,10 +209,8 @@ class="relative flex-1 flex flex-col px-4 pt-0.5 pb-3">
     <div class="w-12 h-[1px] bg-[#B89356] mx-auto mt-1"></div>
   </div>
 
-  <!-- 照片拼貼區 -->
   <div class="relative w-full h-[450px] flex-none mt-1 mb-3 z-20">
 
-    <!-- 1：圓形照片 -->
     <div
     onclick="openPhotoLightbox(document.getElementById('p2-photo1').src,'甜蜜合照')"
     class="absolute right-[-1%] top-[25px] w-[60%] aspect-square rounded-full p-1 bg-[#EFE3D2] border-2 border-[#B89356] shadow-xl overflow-hidden cursor-zoom-in z-10">
@@ -235,7 +222,6 @@ class="relative flex-1 flex flex-col px-4 pt-0.5 pb-3">
       </div>
     </div>
 
-    <!-- 2：大型長方形拍立得照片 -->
     <div
     onclick="openPhotoLightbox(document.getElementById('p2-photo2').src,'拍立得回憶照')"
     class="absolute left-[2%] top-[220px] w-[72%] bg-[#FAF4EB] p-1.5 pb-2.5 border border-[#B89356]/80 shadow-xl -rotate-[5deg] cursor-zoom-in z-20">
@@ -247,7 +233,6 @@ class="relative flex-1 flex flex-col px-4 pt-0.5 pb-3">
       </div>
     </div>
 
-    <!-- 右下圈圈囍字 -->
     <svg class="xi-badge-breath absolute right-1.5 bottom-16 w-[68px] h-[68px] opacity-95 z-30"
     style="animation-delay: -1.6s;"
     viewBox="0 0 72 72" fill="none">
@@ -260,7 +245,6 @@ class="relative flex-1 flex flex-col px-4 pt-0.5 pb-3">
       font-size="28" font-weight="bold" fill="#7D5A38">囍</text>
     </svg>
 
-    <!-- 左側小草 -->
     <svg class="botanical-art absolute -left-3 top-[120px] w-11 h-14 opacity-75 z-10"
     viewBox="0 0 56 76" fill="none">
       <path d="M14 66 C18 46,26 28,38 12"
@@ -275,78 +259,12 @@ class="relative flex-1 flex flex-col px-4 pt-0.5 pb-3">
 
   </div>
 
-  <!-- 愛情故事文字卡片（字體放大、說明欄左右分散對齊） -->
   <div class="relative mt-1 mb-6 px-0.5 z-20">
     <div id="p2-stories-list" class="rounded-xl border border-[#A6865B]/85 px-4 py-3 shadow-sm space-y-3 text-left"
     style="background:linear-gradient(160deg,#DFCBB2 0%,#D3BA9B 100%);">
-
-      <div class="flex items-start gap-2.5">
-        <svg class="w-4 h-4 mt-1 shrink-0 text-[#7A1C24]"
-        viewBox="0 0 24 24" fill="none">
-          <path d="M2.5 18.5L9.5 7.5L14.5 15L17.5 10.5L21.5 18.5H2.5Z"
-          fill="#C98A84" fill-opacity=".35"
-          stroke="currentColor" stroke-width="1.6"/>
-        </svg>
-        <div class="flex-1 min-w-0">
-          <p class="text-[11.5px] font-bold tracking-[0.14em] text-[#7A1C24] leading-tight">
-            2022・山嵐遇見了海潮
-          </p>
-          <p class="text-[13.5px] font-bold text-[#33271D] tracking-[0.04em] leading-snug mt-0.5">
-            在溪流與山巔之間，與你相遇
-          </p>
-          <p class="text-[12px] text-[#4F3F31] leading-[1.55] mt-0.5"
-          style="text-align:justify; text-justify:inter-ideograph;">
-            山系公主與海系王子在野溪溫泉相遇，一起穿過無數溪流，並一同登上見證愛情起點的大霸尖山。
-          </p>
-        </div>
-      </div>
-
-      <div class="flex items-start gap-2.5">
-        <svg class="w-4 h-4 mt-1 shrink-0 text-[#7A1C24]"
-        viewBox="0 0 24 24" fill="none">
-          <path d="M2.5 18.5L9.5 7.5L14.5 15L17.5 10.5L21.5 18.5H2.5Z"
-          fill="#C98A84" fill-opacity=".35"
-          stroke="currentColor" stroke-width="1.6"/>
-        </svg>
-        <div class="flex-1 min-w-0">
-          <p class="text-[11.5px] font-bold tracking-[0.14em] text-[#7A1C24] leading-tight">
-            2023・綠蔭走進蔚藍
-          </p>
-          <p class="text-[13.5px] font-bold text-[#33271D] tracking-[0.04em] leading-snug mt-0.5">
-            從遠眺百岳雲海，到接觸深海世界
-          </p>
-          <p class="text-[12px] text-[#4F3F31] leading-[1.55] mt-0.5"
-          style="text-align:justify; text-justify:inter-ideograph;">
-            海拔3952公尺到海平面下20米的每一步，都在彼此身旁找到最安心的歸屬。
-          </p>
-        </div>
-      </div>
-
-      <div class="flex items-start gap-2.5">
-        <svg class="w-4 h-4 mt-1 shrink-0 text-[#7A1C24]"
-        viewBox="0 0 24 24" fill="none">
-          <path d="M2.5 18.5L9.5 7.5L14.5 15L17.5 10.5L21.5 18.5H2.5Z"
-          fill="#C98A84" fill-opacity=".35"
-          stroke="currentColor" stroke-width="1.6"/>
-        </svg>
-        <div class="flex-1 min-w-0">
-          <p class="text-[11.5px] font-bold tracking-[0.14em] text-[#7A1C24] leading-tight">
-            2026・山海寫成了我們
-          </p>
-          <p class="text-[13.5px] font-bold text-[#33271D] tracking-[0.04em] leading-snug mt-0.5">
-            山峰與海洋，讓「我和你」成為了「我們」
-          </p>
-          <p class="text-[12px] text-[#4F3F31] leading-[1.55] mt-0.5"
-          style="text-align:justify; text-justify:inter-ideograph;">
-            穿越無數山林、溪流與海洋，在玉山見證下，決定攜手步入人生下一段旅程，建立屬於我們的港灣。
-          </p>
-        </div>
-      </div>
-
     </div>
   </div>
 
-  <!-- 下方手繪植物裝飾 -->
   <div class="absolute bottom-[47px] left-0 right-0 h-[75px] pointer-events-none z-10">
     <svg class="botanical-art absolute left-0 bottom-0 w-[95px] h-[78px] opacity-70"
     viewBox="0 0 110 90" fill="none">
@@ -417,14 +335,13 @@ class="relative flex-1 flex flex-col px-4 pt-0.5 pb-3">
     </svg>
   </div>
 
-  <!-- 底部按鈕（無論自動或手動點擊，音樂都由外層持續播放不中斷） -->
   <div class="pt-1 mt-auto pb-1 flex items-center gap-3 z-20">
-    <button onclick="prevSlide(false)"
+    <button type="button" onclick="prevSlide(true)"
     class="px-5 py-2 rounded-full border border-[#B89356] text-[#7A1C24] text-xs tracking-[0.2em] bg-[#F3E8D8]/85 hover:bg-[#EADCC8] transition">
       上一頁
     </button>
 
-    <button onclick="nextSlide(false)"
+    <button type="button" onclick="nextSlide(true)"
     class="flex-1 py-2 rounded-full bg-[#7A1C24] text-[#F3E8D8] text-sm tracking-[0.22em] shadow-md hover:bg-[#9E2A35] transition">
       欣賞甜蜜寫真
     </button>
@@ -438,15 +355,14 @@ class="relative flex-1 flex flex-col px-4 pt-0.5 pb-3">
   </span>
 </footer>
 
-</div><!-- 結束內部捲動內容包裝層 -->
+</div>
 
-<!-- 照片放大燈箱 -->
 <div id="photo-lightbox"
 onclick="closePhotoLightbox()"
 class="fixed inset-0 z-50 bg-black/80 flex-col items-center justify-center p-4 cursor-zoom-out">
   <div onclick="event.stopPropagation()"
   class="relative max-w-[400px] w-full flex flex-col items-center">
-    <button onclick="closePhotoLightbox()"
+    <button type="button" onclick="closePhotoLightbox()"
     class="self-end mb-2 px-3 py-1 rounded-full bg-[#F3E8D8] text-[#7A1C24] text-xs font-bold shadow-md">
       ✕ 關閉放大
     </button>
@@ -465,7 +381,6 @@ class="fixed inset-0 z-50 bg-black/80 flex-col items-center justify-center p-4 c
 </main>
 
 <script>
-// 若由 index.html 外層框架載入，將換頁與計時器交由外層統一控制，音樂永遠不中斷
 const isEmbedded = (window.parent && window.parent !== window);
 if (isEmbedded) {
   window.addEventListener("DOMContentLoaded", () => {
@@ -482,11 +397,13 @@ let currentSlide = 1;
 const totalSlides = 6;
 
 let isAutoPlaying = true;
+let wasAutoPlayingBeforeLightbox = false;
+let isPausedForLightbox = false;
 let progressTimer = null;
 let progressValue = 0;
 
-// 每頁換頁秒數為 10 秒（10000 毫秒）
-const SLIDE_DURATION = 10000;
+// 第 2 頁自動播放增加至 13 秒（13000 毫秒）
+const SLIDE_DURATION = 13000;
 let isMusicPlaying = false;
 
 const PAGE_ROUTES = [
@@ -497,6 +414,48 @@ const PAGE_ROUTES = [
   "page5.html",
   "page6.html"
 ];
+
+function renderStoriesFromConfig(cfg) {
+  const container = document.getElementById("p2-stories-list");
+  if (!container || !Array.isArray(cfg.stories) || cfg.stories.length === 0) return;
+
+  container.innerHTML = "";
+  cfg.stories.forEach((item) => {
+    const row = document.createElement("div");
+    row.className = "flex items-start gap-2.5";
+
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "w-4 h-4 mt-1 shrink-0 text-[#7A1C24]");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "none");
+    svg.innerHTML = '<path d="M2.5 18.5L9.5 7.5L14.5 15L17.5 10.5L21.5 18.5H2.5Z" fill="#C98A84" fill-opacity=".35" stroke="currentColor" stroke-width="1.6"/>';
+
+    const textCol = document.createElement("div");
+    textCol.className = "flex-1 min-w-0";
+
+    const yearEl = document.createElement("p");
+    yearEl.className = "text-[11.5px] font-bold tracking-[0.14em] text-[#7A1C24] leading-tight";
+    yearEl.textContent = item.year || "";
+
+    const titleEl = document.createElement("p");
+    titleEl.className = "text-[13.5px] font-bold text-[#33271D] tracking-[0.04em] leading-snug mt-0.5";
+    titleEl.textContent = item.title || "";
+
+    const descEl = document.createElement("p");
+    descEl.className = "text-[12px] text-[#4F3F31] leading-[1.55] mt-0.5";
+    descEl.style.textAlign = "justify";
+    descEl.style.textJustify = "inter-ideograph";
+    descEl.textContent = item.desc || "";
+
+    textCol.appendChild(yearEl);
+    textCol.appendChild(titleEl);
+    textCol.appendChild(descEl);
+
+    row.appendChild(svg);
+    row.appendChild(textCol);
+    container.appendChild(row);
+  });
+}
 
 function bindPhotoWithFallback(imgEl, primaryUrl, fallbackCandidates = []) {
   if (!imgEl) return;
@@ -513,7 +472,6 @@ function bindPhotoWithFallback(imgEl, primaryUrl, fallbackCandidates = []) {
     if (idx < queue.length) {
       imgEl.src = queue[idx++];
     } else {
-      // 找不到圖片時隱藏破圖圖示，保留柔和底色
       imgEl.removeAttribute("src");
       imgEl.style.opacity = "0";
     }
@@ -532,6 +490,7 @@ function bindPhotoWithFallback(imgEl, primaryUrl, fallbackCandidates = []) {
 
 window.addEventListener("DOMContentLoaded", () => {
   const cfg = typeof WEDDING_CONFIG !== "undefined" ? WEDDING_CONFIG : {};
+  renderStoriesFromConfig(cfg);
 
   bindPhotoWithFallback(
     document.getElementById("p2-photo1"),
@@ -560,13 +519,21 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 });
 
+// 點圖放大：立刻暫停換頁計時並保留已跑時間
 function openPhotoLightbox(url, caption = "") {
   if (!url || url.endsWith(window.location.pathname) || url === window.location.href) return;
-  if (isEmbedded && typeof window.parent.pauseAutoPlay === "function") {
-    window.parent.pauseAutoPlay();
-  } else {
-    pauseAutoPlay();
+  if (isEmbedded) {
+    try {
+      window.parent.postMessage({ type: "OPEN_LIGHTBOX", url, caption }, "*");
+      return;
+    } catch (e) {}
   }
+  wasAutoPlayingBeforeLightbox = isAutoPlaying;
+  isPausedForLightbox = isAutoPlaying;
+  clearInterval(progressTimer);
+  isAutoPlaying = false;
+  updateAutoPlayUI();
+
   const lb = document.getElementById("photo-lightbox");
   document.getElementById("lightbox-img").src = url;
   document.getElementById("lightbox-caption").textContent = caption || "點擊空白處關閉";
@@ -575,15 +542,17 @@ function openPhotoLightbox(url, caption = "") {
 
 function closePhotoLightbox() {
   document.getElementById("photo-lightbox").classList.remove("show");
+  const shouldResume = wasAutoPlayingBeforeLightbox || isPausedForLightbox;
+  wasAutoPlayingBeforeLightbox = false;
+  isPausedForLightbox = false;
+  if (shouldResume && !isEmbedded) {
+    resumeAutoPlay();
+  }
 }
 
-function startAutoPlay() {
-  if (isEmbedded) return;
-  isAutoPlaying = true;
-  sessionStorage.setItem("wedding_autoplay", "true");
-  updateAutoPlayUI();
+function runProgressInterval() {
   clearInterval(progressTimer);
-  progressValue = 0;
+  updateProgressBars(Math.min((progressValue / SLIDE_DURATION) * 100, 100));
 
   progressTimer = setInterval(() => {
     if (!isAutoPlaying) return;
@@ -597,6 +566,23 @@ function startAutoPlay() {
       nextSlide(false);
     }
   }, 50);
+}
+
+function startAutoPlay() {
+  if (isEmbedded) return;
+  isAutoPlaying = true;
+  sessionStorage.setItem("wedding_autoplay", "true");
+  updateAutoPlayUI();
+  progressValue = 0;
+  runProgressInterval();
+}
+
+function resumeAutoPlay() {
+  if (isEmbedded) return;
+  isAutoPlaying = true;
+  sessionStorage.setItem("wedding_autoplay", "true");
+  updateAutoPlayUI();
+  runProgressInterval();
 }
 
 function pauseAutoPlay() {
@@ -640,12 +626,14 @@ function updateProgressBars(currentPct) {
 }
 
 function goToSlide(index, manual = false) {
-  if (isEmbedded && typeof window.parent.goToSlide === "function") {
-    window.parent.goToSlide(index, manual);
-    return;
+  if (isEmbedded) {
+    try {
+      window.parent.postMessage({ type: "NAVIGATE", action: "goto", index }, "*");
+      return;
+    } catch (e) {}
   }
   if (index < 0 || index >= totalSlides) return;
-  if (manual) pauseAutoPlay();
+  sessionStorage.setItem("wedding_autoplay", "true");
   saveMusicState();
   if (index !== currentSlide && PAGE_ROUTES[index]) {
     window.location.href = PAGE_ROUTES[index];
@@ -653,9 +641,11 @@ function goToSlide(index, manual = false) {
 }
 
 function nextSlide(manual = false) {
-  if (isEmbedded && typeof window.parent.nextSlide === "function") {
-    window.parent.nextSlide(manual);
-    return;
+  if (isEmbedded) {
+    try {
+      window.parent.postMessage({ type: "NAVIGATE", action: "next" }, "*");
+      return;
+    } catch (e) {}
   }
   if (currentSlide < totalSlides - 1) {
     goToSlide(currentSlide + 1, manual);
@@ -663,9 +653,11 @@ function nextSlide(manual = false) {
 }
 
 function prevSlide(manual = false) {
-  if (isEmbedded && typeof window.parent.prevSlide === "function") {
-    window.parent.prevSlide(manual);
-    return;
+  if (isEmbedded) {
+    try {
+      window.parent.postMessage({ type: "NAVIGATE", action: "prev" }, "*");
+      return;
+    } catch (e) {}
   }
   if (currentSlide > 0) {
     goToSlide(currentSlide - 1, manual);

@@ -1,9 +1,9 @@
 const WEDDING_CONFIG = {
   // 1. 新郎與新娘中英文姓名
   groomName: "王焌邦",
-  groomEnName: "Wang-Jun-Bang",
+  groomEnName: "Jun-Bang",
   brideName: "陳泱如",
-  brideEnName: "Chen-Yang-Ru",
+  brideEnName: "Yang-Ru",
   scrollSealText: "囍",
 
   // 2. 婚禮日期與首頁標語（已同步更新為 2027 . 01 . 30，第 4 頁日曆與倒數會自動讀取）
@@ -25,10 +25,10 @@ const WEDDING_CONFIG = {
   storyPhoto1: "./story1.jpg",
   storyPhoto2: "./story2.jpg",
   galleryPhotos: [
-    { url: "./gallery1.jpg", caption: "潮汐之間" },
-    { url: "./gallery2.jpg", caption: "晴光為證" },
-    { url: "./gallery3.jpg", caption: "有你相伴" },
-    { url: "./gallery4.jpg", caption: "奔赴餘生" }
+    { url: "./gallery1.jpg", caption: "靠岸有我" },
+    { url: "./gallery2.jpg", caption: "目光之最" },
+    { url: "./gallery3.jpg", caption: "並肩所愛" },
+    { url: "./gallery4.jpg", caption: "餘生與你" }
   ],
   calendarPhoto: "./calendar.jpg",
   calendarCaption: "許下今生約定",
@@ -63,7 +63,7 @@ const WEDDING_CONFIG = {
     parkingAddress: "臺中市北屯區松竹里梅川東路五段與崇德六路口",
     parkingDiscount: "喜宴賓客可折抵 4 小時停車費",
     parkingMapUrl: "https://www.google.com/maps/place/%E6%9D%BE%E7%AB%B9%E5%81%9C%E8%BB%8A%E5%A0%B4/@24.1801985,120.6805018,17z/data=!3m1!4b1!4m6!3m5!1s0x346917c6c8fe4185:0x9315754bf277599!8m2!3d24.1801985!4d120.6830767!16s%2Fg%2F11c6t8g5f6?authuser=0&entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D",
-    dressCode: "大地色系 / 優雅正裝（避開純白禮服）",
+    dressCode: "女生穿得漂亮 / 男生要穿衣服",
     mapEmbedUrl: "https://maps.google.com/maps?q=蘭克斯特+Lancaster+House+臺中市北屯區崇德路二段347號&hl=zh-TW&z=16&output=embed",
     mapDirectUrl: "https://www.google.com/maps/place/%E8%98%AD%E5%85%8B%E6%96%AF%E7%89%B9+Lancaster+House/@24.1788446,120.6831899,17z/data=!3m1!4b1!4m6!3m5!1s0x346917c2f3a8466b:0xb810e32976768e49!8m2!3d24.1788446!4d120.6857648!16s%2Fg%2F11smxxj_b5?authuser=0&entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D"
   }

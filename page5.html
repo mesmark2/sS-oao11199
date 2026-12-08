@@ -113,14 +113,14 @@
 
       <!-- 右上角控制列（若由 index.html 外層載入會自動隱藏，改用外層常駐音樂控制） -->
       <div id="subpage-top-controls" class="absolute top-5 right-4 z-40 flex items-center gap-2">
-        <button id="autoplay-toggle-btn" onclick="toggleAutoPlay()" title="切換自動播放／手動模式"
-          class="px-2.5 h-8 rounded-full bg-[#F3E8D8]/90 backdrop-blur-sm border border-[#B89356] shadow-sm flex items-center gap-1 text-[11px] text-[#7A1C24] hover:scale-105 transition">
+        <button type="button" id="autoplay-toggle-btn" onclick="toggleAutoPlay()" title="切換自動播放／手動模式"
+          class="px-2.5 h-8 rounded-full bg-[#F3E8D8]/90 border border-[#B89356] shadow-sm flex items-center gap-1 text-[11px] text-[#7A1C24] hover:scale-105 transition">
           <span id="autoplay-icon">⏸</span>
           <span id="autoplay-label">自動播放中</span>
         </button>
 
-        <button onclick="toggleMusic()" title="開啟/暫停背景音樂"
-          class="w-8 h-8 rounded-full bg-[#F3E8D8]/90 backdrop-blur-sm border border-[#B89356] shadow-sm flex items-center justify-center text-[#7A1C24] hover:scale-105 transition">
+        <button type="button" onclick="toggleMusic()" title="開啟/暫停背景音樂"
+          class="w-8 h-8 rounded-full bg-[#F3E8D8]/90 border border-[#B89356] shadow-sm flex items-center justify-center text-[#7A1C24] hover:scale-105 transition">
           <svg id="music-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M9 18V5l12-2v13"></path>
             <circle cx="6" cy="18" r="3"></circle>
@@ -426,11 +426,11 @@
 
         <!-- 底部導覽按鈕列（無論自動或手動點擊，音樂都由外層持續播放不中斷） -->
         <div class="relative flex gap-3 mt-1 text-center z-20">
-          <button onclick="prevSlide(false)"
+          <button type="button" onclick="prevSlide(true)"
             class="px-5 py-2.5 rounded-full border border-[#B89356] text-[#7A1C24] text-xs tracking-[0.2em] bg-[#F3E8D8]/90 hover:bg-[#EADCC8] transition">
             上一頁
           </button>
-          <button onclick="nextSlide(false)"
+          <button type="button" onclick="nextSlide(true)"
             class="flex-1 py-2.5 rounded-full bg-[#7A1C24] text-[#F3E8D8] text-sm tracking-[0.22em] shadow-md hover:bg-[#9E2A35] transition">
             回覆出席意願
           </button>
@@ -441,11 +441,10 @@
         <span class="font-en text-[11px] tracking-[0.25em] text-[#8A6834]/80">FOREVER &amp; ALWAYS</span>
       </footer>
 
-    </div><!-- 結束內部捲動內容包裝層 -->
+    </div>
   </main>
 
   <script>
-    // 若由 index.html 外層框架載入，將換頁與計時器交由外層統一控制，音樂永遠不中斷
     const isEmbedded = (window.parent && window.parent !== window);
     if (isEmbedded) {
       window.addEventListener("DOMContentLoaded", () => {
@@ -463,7 +462,6 @@
     let isAutoPlaying = true;
     let progressTimer = null;
     let progressValue = 0;
-    // 每頁換頁秒數為 10 秒（10000 毫秒）
     const SLIDE_DURATION = 10000;
     let isMusicPlaying = false;
 
@@ -488,7 +486,6 @@
         document.getElementById("google-map-iframe").src = info.mapEmbedUrl || "";
         document.getElementById("google-map-link").href = info.mapDirectUrl || "#";
 
-        // 停車資訊支援從 banquetInfo 或 WEDDING_CONFIG 覆蓋
         if (info.parkingName || cfg.parkingName) {
           document.getElementById("parking-name").textContent = info.parkingName || cfg.parkingName;
         }
@@ -578,31 +575,37 @@
       });
     }
 
-    function goToSlide(index, manual = false) {
-      if (isEmbedded && typeof window.parent.goToSlide === "function") {
-        window.parent.goToSlide(index, manual);
-        return;
+    function goToSlide(index, manual = true) {
+      if (isEmbedded) {
+        try {
+          window.parent.postMessage({ type: "NAVIGATE", action: "goto", index }, "*");
+          return;
+        } catch (e) {}
       }
       if (index < 0 || index >= totalSlides) return;
-      if (manual) pauseAutoPlay();
+      sessionStorage.setItem("wedding_autoplay", "true");
       saveMusicState();
       if (index !== currentSlide && PAGE_ROUTES[index]) {
         window.location.href = PAGE_ROUTES[index];
       }
     }
 
-    function nextSlide(manual = false) {
-      if (isEmbedded && typeof window.parent.nextSlide === "function") {
-        window.parent.nextSlide(manual);
-        return;
+    function nextSlide(manual = true) {
+      if (isEmbedded) {
+        try {
+          window.parent.postMessage({ type: "NAVIGATE", action: "next" }, "*");
+          return;
+        } catch (e) {}
       }
       if (currentSlide < totalSlides - 1) goToSlide(currentSlide + 1, manual);
     }
 
-    function prevSlide(manual = false) {
-      if (isEmbedded && typeof window.parent.prevSlide === "function") {
-        window.parent.prevSlide(manual);
-        return;
+    function prevSlide(manual = true) {
+      if (isEmbedded) {
+        try {
+          window.parent.postMessage({ type: "NAVIGATE", action: "prev" }, "*");
+          return;
+        } catch (e) {}
       }
       if (currentSlide > 0) goToSlide(currentSlide - 1, manual);
     }
