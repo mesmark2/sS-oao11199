@@ -303,7 +303,7 @@
     #photo-lightbox, #rsvp-greeting-modal {
       display: none;
       opacity: 0;
-      transition: opacity 0.28s ease;
+      transition: opacity 0.25s ease;
     }
     #photo-lightbox.show, #rsvp-greeting-modal.show {
       display: flex;
@@ -366,30 +366,30 @@
 
     <!-- 頂部 6 格播放進度條 -->
     <div id="story-progress-bars" class="sticky top-2 mx-4 z-40 flex gap-1.5">
-      <div onclick="goToSlide(0, true)" class="cursor-pointer h-[3px] flex-1 bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div>
-      <div onclick="goToSlide(1, true)" class="cursor-pointer h-[3px] flex-1 bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div>
-      <div onclick="goToSlide(2, true)" class="cursor-pointer h-[3px] flex-1 bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div>
-      <div onclick="goToSlide(3, true)" class="cursor-pointer h-[3px] flex-1 bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div>
-      <div onclick="goToSlide(4, true)" class="cursor-pointer h-[3px] flex-1 bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div>
-      <div onclick="goToSlide(5, true)" class="cursor-pointer h-[3px] flex-1 bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div>
+      <button type="button" onclick="goToSlide(0, true)" aria-label="第1頁" class="cursor-pointer py-1.5 flex-1 bg-transparent"><div class="h-[3px] w-full bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div></button>
+      <button type="button" onclick="goToSlide(1, true)" aria-label="第2頁" class="cursor-pointer py-1.5 flex-1 bg-transparent"><div class="h-[3px] w-full bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div></button>
+      <button type="button" onclick="goToSlide(2, true)" aria-label="第3頁" class="cursor-pointer py-1.5 flex-1 bg-transparent"><div class="h-[3px] w-full bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div></button>
+      <button type="button" onclick="goToSlide(3, true)" aria-label="第4頁" class="cursor-pointer py-1.5 flex-1 bg-transparent"><div class="h-[3px] w-full bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div></button>
+      <button type="button" onclick="goToSlide(4, true)" aria-label="第5頁" class="cursor-pointer py-1.5 flex-1 bg-transparent"><div class="h-[3px] w-full bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div></button>
+      <button type="button" onclick="goToSlide(5, true)" aria-label="第6頁" class="cursor-pointer py-1.5 flex-1 bg-transparent"><div class="h-[3px] w-full bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div></button>
     </div>
 
     <!-- 右上角控制列 -->
-    <div class="absolute top-5 right-4 z-40 flex items-center gap-1.5">
-      <button onclick="replayEnvelopeAnimation()" title="重新播放信封動畫"
-        class="px-2 h-8 rounded-full bg-[#F3E8D8]/90 backdrop-blur-sm border border-[#B89356] shadow-sm flex items-center justify-center text-[11px] text-[#7A1C24] hover:scale-105 transition">
+    <div class="absolute top-6 right-4 z-40 flex items-center gap-1.5">
+      <button type="button" onclick="replayEnvelopeAnimation()" title="重新播放信封動畫"
+        class="shrink-0 px-2 h-8 rounded-full bg-[#F3E8D8]/90 backdrop-blur-sm border border-[#B89356] shadow-sm flex items-center justify-center text-[11px] text-[#7A1C24] hover:scale-105 transition">
         ✉ 信封
       </button>
 
-      <button id="autoplay-toggle-btn" onclick="toggleAutoPlay()" title="切換自動播放／手動模式"
-        class="px-2.5 h-8 rounded-full bg-[#F3E8D8]/90 backdrop-blur-sm border border-[#B89356] shadow-sm flex items-center gap-1 text-[11px] text-[#7A1C24] hover:scale-105 transition">
+      <button type="button" id="autoplay-toggle-btn" onclick="toggleAutoPlay()" title="切換自動播放／手動模式"
+        class="shrink-0 px-2.5 h-8 rounded-full bg-[#F3E8D8]/90 backdrop-blur-sm border border-[#B89356] shadow-sm flex items-center gap-1 text-[11px] text-[#7A1C24] hover:scale-105 transition">
         <span id="autoplay-icon">⏸</span>
         <span id="autoplay-label">自動播放中</span>
       </button>
 
-      <button onclick="toggleMusic()" title="開啟/暫停背景音樂"
-        class="w-8 h-8 rounded-full bg-[#F3E8D8]/90 backdrop-blur-sm border border-[#B89356] shadow-sm flex items-center justify-center text-[#7A1C24] hover:scale-105 transition">
-        <svg id="music-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <button type="button" onclick="toggleMusic()" title="開啟/暫停背景音樂"
+        class="shrink-0 w-8 h-8 rounded-full bg-[#F3E8D8]/90 backdrop-blur-sm border border-[#B89356] shadow-sm flex items-center justify-center text-[#7A1C24] hover:scale-105 transition">
+        <svg id="music-icon" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M9 18V5l12-2v13"></path>
           <circle cx="6" cy="18" r="3"></circle>
           <circle cx="18" cy="16" r="3"></circle>
@@ -398,7 +398,7 @@
     </div>
 
     <!-- 第 1 頁內容容器 -->
-    <div id="page1-container" class="relative w-full min-h-[calc(100%-6px)] flex flex-col justify-between overflow-x-hidden">
+    <div id="page1-container" class="relative w-full min-h-[calc(100%-12px)] flex flex-col justify-between overflow-x-hidden">
       <header class="pt-4 px-5 flex items-center justify-between z-20">
         <span class="font-hand-readable text-lg text-[#8A6834] font-semibold">Save The Date</span>
       </header>
@@ -430,7 +430,7 @@
             style="position:absolute; left:-24px; bottom:10px; font-size:178px; line-height:1; font-weight:bold; color:rgba(138,104,52,0.16); z-index:0;"
             aria-hidden="true">囍</div>
 
-          <svg class="botanical-art" style="position:absolute; right:18px; top:198px; width:34px; height:34px; opacity:0.98; z-index:30; animation-delay:-0.9s;" viewBox="0 0 48 48" fill="none">
+          <svg class="botanical-art" style="position:absolute; right:18px; top:198px; width:34px; height:34px; opacity:0.98; z-index:25; animation-delay:-0.9s;" viewBox="0 0 48 48" fill="none">
             <ellipse cx="24" cy="10" rx="5" ry="7.5" fill="#F8C8A8" stroke="#D9946A" stroke-width="0.95"/>
             <ellipse cx="35.5" cy="15.5" rx="5" ry="7.5" transform="rotate(51 35.5 15.5)" fill="#FAD6BE" stroke="#D9946A" stroke-width="0.95"/>
             <ellipse cx="38" cy="28" rx="5" ry="7.5" transform="rotate(102 38 28)" fill="#F8C8A8" stroke="#D9946A" stroke-width="0.95"/>
@@ -441,7 +441,7 @@
             <circle cx="24" cy="24" r="3.8" fill="#F6E0B8" stroke="#C5904B" stroke-width="0.85"/>
           </svg>
 
-          <svg class="botanical-art" style="position:absolute; left:10px; bottom:138px; width:34px; height:34px; opacity:0.98; z-index:30; animation-delay:-2.1s;" viewBox="0 0 48 48" fill="none">
+          <svg class="botanical-art" style="position:absolute; left:10px; bottom:138px; width:34px; height:34px; opacity:0.98; z-index:25; animation-delay:-2.1s;" viewBox="0 0 48 48" fill="none">
             <ellipse cx="24" cy="10" rx="5" ry="7.5" fill="#F8C8A8" stroke="#D9946A" stroke-width="0.95"/>
             <ellipse cx="35.5" cy="15.5" rx="5" ry="7.5" transform="rotate(51 35.5 15.5)" fill="#FAD6BE" stroke="#D9946A" stroke-width="0.95"/>
             <ellipse cx="38" cy="28" rx="5" ry="7.5" transform="rotate(102 38 28)" fill="#F8C8A8" stroke="#D9946A" stroke-width="0.95"/>
@@ -502,9 +502,9 @@
           <div class="relative w-full flex items-start justify-between z-20">
             <div onclick="openPhotoLightbox(document.getElementById('p1-groom-photo').src, document.getElementById('p1-groom-name').textContent + ' · GROOM')"
               title="點擊放大新郎獨照"
-              class="photo-edge-fade w-[65%] shrink-0 aspect-[3/4] overflow-hidden cursor-zoom-in group">
-              <img id="p1-groom-photo" src="" alt="新郎單獨照"
-                class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500" />
+              class="photo-edge-fade relative z-30 w-[65%] shrink-0 aspect-[3/4] overflow-hidden cursor-zoom-in group">
+              <img id="p1-groom-photo" src="" alt="新郎單獨照" decoding="async"
+                class="w-full h-full object-cover object-[50%_25%] group-hover:scale-105 transition-transform duration-500" />
             </div>
 
             <div class="flex-1 flex justify-start items-start pt-14 pl-3.5 pr-1.5 z-20">
@@ -546,16 +546,16 @@
 
             <div onclick="openPhotoLightbox(document.getElementById('p1-bride-photo').src, document.getElementById('p1-bride-name').textContent + ' · BRIDE')"
               title="點擊放大新娘獨照"
-              class="photo-edge-fade w-[65%] shrink-0 aspect-[3/4] overflow-hidden cursor-zoom-in group">
-              <img id="p1-bride-photo" src="" alt="新娘單獨照"
-                class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500" />
+              class="photo-edge-fade relative z-30 w-[65%] shrink-0 aspect-[3/4] overflow-hidden cursor-zoom-in group">
+              <img id="p1-bride-photo" src="" alt="新娘單獨照" decoding="async"
+                class="w-full h-full object-cover object-[50%_25%] group-hover:scale-105 transition-transform duration-500" />
             </div>
           </div>
         </div>
 
-        <div class="relative flex flex-col items-center px-4 z-30 mt-2 mb-1">
-          <button onclick="openInvitation()"
-            class="w-full py-2.5 rounded-full bg-[#7A1C24] text-[#F3E8D8] text-sm tracking-[0.25em] shadow-md hover:bg-[#9E2A35] transition">
+        <div class="relative flex flex-col items-center px-4 z-40 mt-2 mb-1">
+          <button type="button" onclick="openInvitation()"
+            class="w-full py-2.5 rounded-full bg-[#7A1C24] text-[#F3E8D8] text-sm tracking-[0.25em] shadow-md hover:bg-[#9E2A35] active:scale-95 transition cursor-pointer">
             開啟我們的故事
           </button>
         </div>
@@ -568,7 +568,7 @@
 
     <!-- 第 2～6 頁無縫載入框 -->
     <iframe id="subpage-frame" src="about:blank"
-      class="hidden w-full h-[calc(100%-6px)] border-0 block"></iframe>
+      class="hidden w-full h-[calc(100%-12px)] border-0"></iframe>
 
     <!-- 最後一頁按「是」跳出的溫馨提示視窗 -->
     <div id="rsvp-greeting-modal" onclick="closeRsvpGreeting()"
@@ -585,7 +585,7 @@
         <p class="text-xs text-[#6B5A48] mt-2 tracking-[0.1em]">
           期待與您在婚宴現場相聚分享喜悅
         </p>
-        <button onclick="closeRsvpGreeting()"
+        <button type="button" onclick="closeRsvpGreeting()"
           class="mt-5 w-full py-2.5 rounded-full bg-[#7A1C24] text-[#F3E8D8] text-sm tracking-[0.2em] shadow hover:bg-[#9E2A35] transition">
           知道了
         </button>
@@ -596,12 +596,12 @@
     <div id="photo-lightbox" onclick="closePhotoLightbox()"
       class="fixed inset-0 z-50 bg-black/80 flex-col items-center justify-center p-4 cursor-zoom-out">
       <div onclick="event.stopPropagation()" class="relative max-w-[400px] w-full flex flex-col items-center cursor-default">
-        <button onclick="closePhotoLightbox()"
+        <button type="button" onclick="closePhotoLightbox()"
           class="self-end mb-2 px-3 py-1 rounded-full bg-[#F3E8D8] text-[#7A1C24] text-xs font-bold shadow-md hover:bg-[#EADCC8] transition">
           ✕ 關閉放大
         </button>
         <div class="w-full max-h-[75vh] p-2 bg-[#F3E8D8] border border-[#C5A059] rounded-xl shadow-2xl overflow-hidden flex items-center justify-center">
-          <img id="lightbox-img" src="" alt="放大預覽照片" class="max-w-full max-h-[71vh] object-contain rounded-lg">
+          <img id="lightbox-img" src="" alt="放大預覽照片" decoding="async" class="max-w-full max-h-[71vh] object-contain rounded-lg">
         </div>
         <p id="lightbox-caption" class="mt-2.5 text-xs text-[#F3E8D8] tracking-[0.2em]"></p>
       </div>
@@ -614,7 +614,6 @@
     let isAutoPlaying = false;
     let progressTimer = null;
     let progressValue = 0;
-    // 每頁換頁秒數為 10 秒（10000 毫秒）
     const SLIDE_DURATION = 10000;
     let isMusicPlaying = false;
 
@@ -644,7 +643,6 @@
       }
     }
 
-    // 取得重新整理前所在的頁碼（0 ～ 5）
     function getSavedSlideIndex() {
       const hashMatch = (window.location.hash || "").match(/^#page([1-6])$/);
       if (hashMatch) {
@@ -655,6 +653,31 @@
         return saved;
       }
       return 0;
+    }
+
+    // 背景靜默預載其餘頁面照片，減少翻頁延遲
+    function preloadWeddingPhotos(cfg) {
+      if (!cfg || typeof window.Image === "undefined") return;
+      const urls = [];
+      if (cfg.storyPhoto1) urls.push(cfg.storyPhoto1);
+      if (cfg.storyPhoto2) urls.push(cfg.storyPhoto2);
+      if (Array.isArray(cfg.galleryPhotos)) {
+        cfg.galleryPhotos.forEach((item) => {
+          if (item && item.url) urls.push(item.url);
+        });
+      }
+      if (cfg.calendarPhoto) urls.push(cfg.calendarPhoto);
+      if (cfg.rsvpPhoto) urls.push(cfg.rsvpPhoto);
+      if (cfg.coverPhoto) urls.push(cfg.coverPhoto);
+
+      const uniqueUrls = [...new Set(urls)];
+      setTimeout(() => {
+        uniqueUrls.forEach((src) => {
+          const img = new Image();
+          img.decoding = "async";
+          img.src = src;
+        });
+      }, 600);
     }
 
     window.addEventListener("DOMContentLoaded", () => {
@@ -692,7 +715,6 @@
       const audio = document.getElementById("bgm-audio");
       if (cfg.BGM_URL) audio.src = cfg.BGM_URL;
 
-      // 恢復重新整理前的頁碼（例如在第 6 頁重新整理會留在第 6 頁，不會跳回前一頁）
       const initialIndex = getSavedSlideIndex();
       const stage = document.getElementById("touch-stage");
       const env = document.getElementById("envelope-overlay");
@@ -704,7 +726,7 @@
           env.style.display = "none";
         }
         if (stage) stage.style.overflowY = "auto";
-        goToSlide(initialIndex, initialIndex === totalSlides - 1);
+        goToSlide(initialIndex, true);
       } else {
         if (stage) stage.style.overflowY = "hidden";
         updateProgressBars(0);
@@ -715,9 +737,10 @@
       } else {
         updateAutoPlayUI();
       }
+
+      preloadWeddingPhotos(cfg);
     });
 
-    // 從第 4 秒開始播放音樂
     function playMusicFromOffset(customOffset) {
       const audio = document.getElementById("bgm-audio");
       const cfg = typeof WEDDING_CONFIG !== "undefined" ? WEDDING_CONFIG : {};
@@ -726,9 +749,7 @@
         : (typeof cfg.BGM_START_TIME === "number" ? cfg.BGM_START_TIME : 4);
 
       if (!audio) return;
-      if (!audio.src && cfg.BGM_URL) {
-        audio.src = cfg.BGM_URL;
-      }
+      if (!audio.src && cfg.BGM_URL) audio.src = cfg.BGM_URL;
       if (!audio.src) return;
 
       const seekToStart = () => {
@@ -767,6 +788,7 @@
       }, 1000);
 
       setTimeout(() => {
+        env.style.display = "none";
         const stage = document.getElementById("touch-stage");
         if (stage) stage.style.overflowY = "auto";
         startAutoPlay();
@@ -789,23 +811,29 @@
         isMusicPlaying = false;
         applyMusicSpin(false);
       }
-      env.style.display = "";
+      env.style.display = "flex";
       env.style.transition = "";
       env.classList.remove("opened");
       void env.offsetWidth;
     }
 
     function openInvitation() {
+      const env = document.getElementById("envelope-overlay");
+      if (env) env.style.display = "none";
       if (!isMusicPlaying) {
         playMusicFromOffset();
       }
-      goToSlide(1, false);
+      goToSlide(1, true);
     }
 
-    // 切換頁面並記錄目前頁碼（重新整理會留在同一頁）
     function goToSlide(index, manual = false) {
       if (index < 0 || index >= totalSlides) return;
-      if (manual) pauseAutoPlay();
+      clearInterval(progressTimer);
+      if (manual) {
+        isAutoPlaying = false;
+        sessionStorage.setItem("wedding_autoplay", "false");
+        updateAutoPlayUI();
+      }
 
       currentSlide = index;
       sessionStorage.setItem("wedding_current_slide", String(index));
@@ -823,20 +851,25 @@
       const stage = document.getElementById("touch-stage");
 
       if (index === 0) {
+        subFrame.style.display = "none";
         subFrame.classList.add("hidden");
         subFrame.src = "about:blank";
+        page1.style.display = "flex";
         page1.classList.remove("hidden");
         if (stage) stage.scrollTop = 0;
       } else {
+        page1.style.display = "none";
         page1.classList.add("hidden");
         subFrame.classList.remove("hidden");
+        subFrame.style.display = "block";
         subFrame.src = `${PAGE_ROUTES[index]}?embedded=1`;
+        if (stage) stage.scrollTop = 0;
       }
 
       if (index === totalSlides - 1) {
         pauseAutoPlay();
         updateProgressBars(100);
-      } else if (isAutoPlaying) {
+      } else if (isAutoPlaying && !manual) {
         startAutoPlay();
       }
     }
@@ -856,16 +889,23 @@
       }
     }
 
-    // 最後一頁按「是」呼叫此函式，跳出「就知道你最棒了，我們婚禮見！」
     function showRsvpGreeting() {
       pauseAutoPlay();
       const modal = document.getElementById("rsvp-greeting-modal");
-      if (modal) modal.classList.add("show");
+      if (modal) {
+        modal.style.display = "flex";
+        requestAnimationFrame(() => modal.classList.add("show"));
+      }
     }
 
     function closeRsvpGreeting() {
       const modal = document.getElementById("rsvp-greeting-modal");
-      if (modal) modal.classList.remove("show");
+      if (modal) {
+        modal.classList.remove("show");
+        setTimeout(() => {
+          if (!modal.classList.contains("show")) modal.style.display = "none";
+        }, 250);
+      }
     }
 
     function startAutoPlay() {
@@ -955,14 +995,39 @@
       if (!url) return;
       pauseAutoPlay();
       const lb = document.getElementById("photo-lightbox");
-      document.getElementById("lightbox-img").src = url;
-      document.getElementById("lightbox-caption").textContent = caption || "點擊空白處關閉";
-      lb.classList.add("show");
+      const img = document.getElementById("lightbox-img");
+      const cap = document.getElementById("lightbox-caption");
+      if (img) img.src = url;
+      if (cap) cap.textContent = caption || "點擊空白處關閉";
+      if (lb) {
+        lb.style.display = "flex";
+        requestAnimationFrame(() => lb.classList.add("show"));
+      }
     }
 
     function closePhotoLightbox() {
-      document.getElementById("photo-lightbox").classList.remove("show");
+      const lb = document.getElementById("photo-lightbox");
+      if (lb) {
+        lb.classList.remove("show");
+        setTimeout(() => {
+          if (!lb.classList.contains("show")) lb.style.display = "none";
+        }, 250);
+      }
     }
+
+    window.addEventListener("message", (event) => {
+      const data = event && event.data;
+      if (!data || typeof data !== "object") return;
+      if (data.type === "OPEN_LIGHTBOX") {
+        openPhotoLightbox(data.url, data.caption || "");
+      } else if (data.type === "RSVP_YES") {
+        showRsvpGreeting();
+      } else if (data.type === "NAVIGATE") {
+        if (data.action === "next") nextSlide(true);
+        else if (data.action === "prev") prevSlide(true);
+        else if (data.action === "goto" && typeof data.index === "number") goToSlide(data.index, true);
+      }
+    });
 
     function spawnPetals(count) {
       const palette = [

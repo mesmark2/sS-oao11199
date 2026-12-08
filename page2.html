@@ -227,10 +227,10 @@ class="relative flex-1 flex flex-col px-4 pt-0.5 pb-3">
     <div
     onclick="openPhotoLightbox(document.getElementById('p2-photo1').src,'甜蜜合照')"
     class="absolute right-[-1%] top-[25px] w-[60%] aspect-square rounded-full p-1 bg-[#EFE3D2] border-2 border-[#B89356] shadow-xl overflow-hidden cursor-zoom-in z-10">
-      <div class="w-full h-full rounded-full overflow-hidden">
+      <div class="w-full h-full rounded-full overflow-hidden bg-[#E5D7C3]">
         <img id="p2-photo1"
         src=""
-        alt="甜蜜合照"
+        alt=""
         class="w-full h-full object-cover object-[35%_50%]">
       </div>
     </div>
@@ -242,7 +242,7 @@ class="relative flex-1 flex flex-col px-4 pt-0.5 pb-3">
       <div class="aspect-[4/3] overflow-hidden bg-[#E5D7C3]">
         <img id="p2-photo2"
         src=""
-        alt="拍立得回憶照"
+        alt=""
         class="w-full h-full object-cover">
       </div>
     </div>
@@ -275,67 +275,70 @@ class="relative flex-1 flex flex-col px-4 pt-0.5 pb-3">
 
   </div>
 
-  <!-- 愛情故事文字卡片 -->
+  <!-- 愛情故事文字卡片（字體放大、說明欄左右分散對齊） -->
   <div class="relative mt-1 mb-6 px-0.5 z-20">
-    <div id="p2-stories-list" class="rounded-xl border border-[#A6865B]/85 px-3.5 py-2.5 shadow-sm space-y-2 text-left"
+    <div id="p2-stories-list" class="rounded-xl border border-[#A6865B]/85 px-4 py-3 shadow-sm space-y-3 text-left"
     style="background:linear-gradient(160deg,#DFCBB2 0%,#D3BA9B 100%);">
 
-      <div class="flex items-start gap-2">
-        <svg class="w-3.5 h-3.5 mt-0.5 shrink-0 text-[#7A1C24]"
+      <div class="flex items-start gap-2.5">
+        <svg class="w-4 h-4 mt-1 shrink-0 text-[#7A1C24]"
         viewBox="0 0 24 24" fill="none">
           <path d="M2.5 18.5L9.5 7.5L14.5 15L17.5 10.5L21.5 18.5H2.5Z"
           fill="#C98A84" fill-opacity=".35"
           stroke="currentColor" stroke-width="1.6"/>
         </svg>
-        <div>
-          <p class="text-[10.5px] font-bold tracking-[0.12em] text-[#7A1C24] leading-tight">
-            2021 · 初遇心動
+        <div class="flex-1 min-w-0">
+          <p class="text-[11.5px] font-bold tracking-[0.14em] text-[#7A1C24] leading-tight">
+            2022・山嵐遇見了海潮
           </p>
-          <p class="text-[12px] font-bold text-[#33271D] leading-snug">
-            在最平凡的日子裡遇見光
+          <p class="text-[13.5px] font-bold text-[#33271D] tracking-[0.04em] leading-snug mt-0.5">
+            在溪流與山巔之間，與你相遇
           </p>
-          <p class="text-[10.5px] text-[#4F3F31] leading-[1.4] mt-0.5">
-            一次偶然的相聚，開啟了我們有說不完的話題，從那刻起，日常有了不一樣的溫度。
+          <p class="text-[12px] text-[#4F3F31] leading-[1.55] mt-0.5"
+          style="text-align:justify; text-justify:inter-ideograph;">
+            山系公主與海系王子在野溪溫泉相遇，一起穿過無數溪流，並一同登上見證愛情起點的大霸尖山。
           </p>
         </div>
       </div>
 
-      <div class="flex items-start gap-2">
-        <svg class="w-3.5 h-3.5 mt-0.5 shrink-0 text-[#7A1C24]"
+      <div class="flex items-start gap-2.5">
+        <svg class="w-4 h-4 mt-1 shrink-0 text-[#7A1C24]"
         viewBox="0 0 24 24" fill="none">
           <path d="M2.5 18.5L9.5 7.5L14.5 15L17.5 10.5L21.5 18.5H2.5Z"
           fill="#C98A84" fill-opacity=".35"
           stroke="currentColor" stroke-width="1.6"/>
         </svg>
-        <div>
-          <p class="text-[10.5px] font-bold tracking-[0.12em] text-[#7A1C24] leading-tight">
-            2023 · 攜手同行
+        <div class="flex-1 min-w-0">
+          <p class="text-[11.5px] font-bold tracking-[0.14em] text-[#7A1C24] leading-tight">
+            2023・綠蔭走進蔚藍
           </p>
-          <p class="text-[12px] font-bold text-[#33271D] leading-snug">
-            看遍山海風景，依然最喜歡你
+          <p class="text-[13.5px] font-bold text-[#33271D] tracking-[0.04em] leading-snug mt-0.5">
+            從遠眺百岳雲海，到接觸深海世界
           </p>
-          <p class="text-[10.5px] text-[#4F3F31] leading-[1.4] mt-0.5">
-            一起走過山林步道、聽過無數場現場音樂，在彼此身邊總能找到最安心的歸屬。
+          <p class="text-[12px] text-[#4F3F31] leading-[1.55] mt-0.5"
+          style="text-align:justify; text-justify:inter-ideograph;">
+            海拔3952公尺到海平面下20米的每一步，都在彼此身旁找到最安心的歸屬。
           </p>
         </div>
       </div>
 
-      <div class="flex items-start gap-2">
-        <svg class="w-3.5 h-3.5 mt-0.5 shrink-0 text-[#7A1C24]"
+      <div class="flex items-start gap-2.5">
+        <svg class="w-4 h-4 mt-1 shrink-0 text-[#7A1C24]"
         viewBox="0 0 24 24" fill="none">
           <path d="M2.5 18.5L9.5 7.5L14.5 15L17.5 10.5L21.5 18.5H2.5Z"
           fill="#C98A84" fill-opacity=".35"
           stroke="currentColor" stroke-width="1.6"/>
         </svg>
-        <div>
-          <p class="text-[10.5px] font-bold tracking-[0.12em] text-[#7A1C24] leading-tight">
-            2026 · 許下承諾
+        <div class="flex-1 min-w-0">
+          <p class="text-[11.5px] font-bold tracking-[0.14em] text-[#7A1C24] leading-tight">
+            2026・山海寫成了我們
           </p>
-          <p class="text-[12px] font-bold text-[#33271D] leading-snug">
-            從「我與你」成為「我們」
+          <p class="text-[13.5px] font-bold text-[#33271D] tracking-[0.04em] leading-snug mt-0.5">
+            山峰與海洋，讓「我和你」成為了「我們」
           </p>
-          <p class="text-[10.5px] text-[#4F3F31] leading-[1.4] mt-0.5">
-            歷經歲月沉澱，我們決定攜手步入人生下一段旅程，建立屬於我們的溫暖小家。
+          <p class="text-[12px] text-[#4F3F31] leading-[1.55] mt-0.5"
+          style="text-align:justify; text-justify:inter-ideograph;">
+            穿越無數山林、溪流與海洋，在玉山見證下，決定攜手步入人生下一段旅程，建立屬於我們的港灣。
           </p>
         </div>
       </div>
@@ -495,11 +498,52 @@ const PAGE_ROUTES = [
   "page6.html"
 ];
 
+function bindPhotoWithFallback(imgEl, primaryUrl, fallbackCandidates = []) {
+  if (!imgEl) return;
+  const queue = [];
+  if (primaryUrl && primaryUrl.trim() !== "") queue.push(primaryUrl.trim());
+  for (const c of fallbackCandidates) {
+    if (c && !queue.includes(c)) queue.push(c);
+  }
+
+  let idx = 0;
+  imgEl.style.opacity = "1";
+
+  function tryNext() {
+    if (idx < queue.length) {
+      imgEl.src = queue[idx++];
+    } else {
+      // 找不到圖片時隱藏破圖圖示，保留柔和底色
+      imgEl.removeAttribute("src");
+      imgEl.style.opacity = "0";
+    }
+  }
+
+  imgEl.onerror = () => {
+    tryNext();
+  };
+
+  imgEl.onload = () => {
+    imgEl.style.opacity = "1";
+  };
+
+  tryNext();
+}
+
 window.addEventListener("DOMContentLoaded", () => {
   const cfg = typeof WEDDING_CONFIG !== "undefined" ? WEDDING_CONFIG : {};
 
-  if (cfg.storyPhoto1) document.getElementById("p2-photo1").src = cfg.storyPhoto1;
-  if (cfg.storyPhoto2) document.getElementById("p2-photo2").src = cfg.storyPhoto2;
+  bindPhotoWithFallback(
+    document.getElementById("p2-photo1"),
+    cfg.storyPhoto1,
+    ["./images/story1.jpg", "./images/story1.png", "./story1.jpg", "./photo1.jpg"]
+  );
+
+  bindPhotoWithFallback(
+    document.getElementById("p2-photo2"),
+    cfg.storyPhoto2,
+    ["./images/story2.jpg", "./images/story2.png", "./story2.jpg", "./photo2.jpg"]
+  );
 
   if (!isEmbedded) {
     const audio = document.getElementById("bgm-audio");
@@ -517,7 +561,7 @@ window.addEventListener("DOMContentLoaded", () => {
 });
 
 function openPhotoLightbox(url, caption = "") {
-  if (!url) return;
+  if (!url || url.endsWith(window.location.pathname) || url === window.location.href) return;
   if (isEmbedded && typeof window.parent.pauseAutoPlay === "function") {
     window.parent.pauseAutoPlay();
   } else {

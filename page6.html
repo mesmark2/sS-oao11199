@@ -78,15 +78,15 @@
 
   <main id="touch-stage" class="relative w-full max-w-[440px] min-h-screen paper-texture shadow-2xl overflow-hidden flex flex-col justify-between border-x border-[#B89356]/45">
 
-    <!-- 滿版全螢幕新人背景照片層（相片往左移一點） -->
+    <!-- 滿版全螢幕新人背景照片層（垂直往上調，讓兩位臉部完整露在卡片上方） -->
     <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
       <img id="rsvp-bg-img" src="" alt="新人幸福合影"
-        class="w-full h-full object-cover object-[68%_50%] opacity-88" />
+        class="w-full h-full object-cover object-[58%_16%] opacity-90" />
       <div class="absolute inset-0"
-        style="background: linear-gradient(180deg, rgba(242, 231, 215, 0.72) 0%, rgba(242, 231, 215, 0.14) 22%, rgba(242, 231, 215, 0.08) 48%, rgba(238, 224, 204, 0.52) 72%, rgba(235, 219, 196, 0.86) 100%);">
+        style="background: linear-gradient(180deg, rgba(242, 231, 215, 0.68) 0%, rgba(242, 231, 215, 0.08) 20%, rgba(242, 231, 215, 0.04) 50%, rgba(238, 224, 204, 0.55) 75%, rgba(235, 219, 196, 0.88) 100%);">
       </div>
       <div class="absolute inset-0"
-        style="background: linear-gradient(90deg, rgba(239, 226, 207, 0.45) 0%, rgba(239, 226, 207, 0) 10%, rgba(239, 226, 207, 0) 90%, rgba(239, 226, 207, 0.45) 100%);">
+        style="background: linear-gradient(90deg, rgba(239, 226, 207, 0.42) 0%, rgba(239, 226, 207, 0) 10%, rgba(239, 226, 207, 0) 90%, rgba(239, 226, 207, 0.42) 100%);">
       </div>
     </div>
 
@@ -122,7 +122,7 @@
       <span class="font-en text-xs tracking-[0.25em] text-[#7A1C24] font-semibold title-halo uppercase">RSVP</span>
     </header>
 
-    <section class="relative flex-1 flex flex-col justify-between pt-0.5 pb-2.5 text-center z-10">
+    <section class="relative flex-1 flex flex-col justify-between pt-0.5 pb-2 text-center z-10">
 
       <svg class="botanical-art absolute -left-3 top-0 w-24 h-28 opacity-90 z-20" viewBox="0 0 110 130" fill="none">
         <path d="M10 115 C24 80,46 48,82 16" stroke="#7A8768" stroke-width="1.25" stroke-linecap="round"/>
@@ -164,13 +164,13 @@
         <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#FAD6BE" stroke="#D9946A" stroke-width="0.9"/>
       </svg>
 
-      <div class="relative text-center px-5 z-20 mt-0.5 mb-2 title-halo">
+      <div class="relative text-center px-5 z-20 mt-0.5 mb-1 title-halo">
         <p class="font-en text-[11px] tracking-[0.28em] text-[#7A1C24] font-semibold uppercase">Sincerely Invite You</p>
         <h2 class="text-xl font-bold tracking-[0.18em] text-[#2F241B] mt-0.5">誠摯邀請您的蒞臨</h2>
         <div class="w-12 h-[1.5px] bg-[#7A1C24]/70 mx-auto mt-1"></div>
       </div>
 
-      <div class="relative flex-1 w-full flex flex-col justify-end px-5 pb-3">
+      <div class="relative flex-1 w-full flex flex-col justify-end px-5 pb-2">
 
         <div class="xi-side-big"
           style="position:absolute; right:-24px; bottom:18px; font-size:165px; line-height:1; font-weight:bold; color:rgba(138,104,52,0.22); z-index:10;"
@@ -200,13 +200,13 @@
             <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#FFFDF9" stroke="#D8C8B4" stroke-width="1"/>
           </svg>
 
-          <div class="relative py-3 px-4 bg-[#FAF4EB] border border-[#B89356] rounded-2xl shadow-xl z-20">
+          <div class="relative py-2.5 px-4 bg-[#FAF4EB] border border-[#B89356] rounded-2xl shadow-xl z-20">
             <div class="flex flex-col items-center mb-1">
               <span class="font-hand-en text-base text-[#8A6834] leading-none">We Tie The Knot</span>
               <div class="w-12 h-[1px] bg-[#B89356]/45 mt-1"></div>
             </div>
 
-            <p class="text-[12.5px] text-[#3E3227] leading-[1.65] tracking-[0.11em]">
+            <p class="text-[12px] text-[#3E3227] leading-[1.55] tracking-[0.11em]">
               在這特別的一天，我們希望有最重要的您陪伴在側，<br />
               共同舉杯見證幸福的起點。<br />
               請問您是否願意前來參加我們的婚宴？
@@ -216,12 +216,12 @@
           </div>
         </div>
 
-        <div class="relative mt-3.5 flex flex-col items-center justify-center gap-2 z-20">
+        <div class="relative mt-2.5 flex flex-col items-center justify-center gap-1.5 z-20">
           <div id="rsvp-warning-box" class="hidden w-[90%] mb-0.5 px-3 py-1.5 rounded-xl bg-[#FAF4EB] border border-[#7A1C24]/55 text-[#7A1C24] text-[11px] font-bold tracking-wider shadow-md animate-bounce"></div>
 
           <button type="button" id="btn-yes" onclick="handleYesClick()"
             style="transform: scale(1); transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);"
-            class="px-8 py-2.5 rounded-full bg-[#7A1C24] text-[#FAF7F2] font-bold text-sm tracking-[0.2em] shadow-lg hover:bg-[#9E2A35] cursor-pointer">
+            class="px-8 py-2 rounded-full bg-[#7A1C24] text-[#FAF7F2] font-bold text-sm tracking-[0.2em] shadow-lg hover:bg-[#9E2A35] cursor-pointer">
             是，我一定出席！
           </button>
 
