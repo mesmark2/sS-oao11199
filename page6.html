@@ -78,10 +78,10 @@
 
   <main id="touch-stage" class="relative w-full max-w-[440px] min-h-screen paper-texture shadow-2xl overflow-hidden flex flex-col justify-between border-x border-[#B89356]/45">
 
-    <!-- 滿版全螢幕新人背景照片層（照片往上移，讓新娘臉部完整露在卡片上方） -->
+    <!-- 滿版全螢幕新人背景照片層 -->
     <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
       <img id="rsvp-bg-img" src="" alt="新人幸福合影"
-        class="w-full h-full object-cover object-[64%_42%] opacity-90" />
+        class="w-full h-full object-cover object-[66%_52%] opacity-90" />
       <div class="absolute inset-0"
         style="background: linear-gradient(180deg, rgba(242, 231, 215, 0.68) 0%, rgba(242, 231, 215, 0.08) 20%, rgba(242, 231, 215, 0.04) 50%, rgba(238, 224, 204, 0.55) 75%, rgba(235, 219, 196, 0.88) 100%);">
       </div>
@@ -176,48 +176,50 @@
           style="position:absolute; right:-24px; bottom:18px; font-size:165px; line-height:1; font-weight:bold; color:rgba(138,104,52,0.22); z-index:10;"
           aria-hidden="true">囍</div>
 
-        <div class="relative w-[90%] mx-auto z-20">
-          <svg class="xi-badge-tilt absolute -left-3 -top-5 w-[48px] h-[48px] opacity-95 z-30"
+        <div class="relative w-[86%] max-w-[330px] mx-auto z-20">
+          <svg class="xi-badge-tilt absolute -left-2.5 -top-4 w-[44px] h-[44px] opacity-95 z-30"
             viewBox="0 0 72 72" fill="none" aria-label="RSVP奶茶金囍字徽章">
             <circle cx="36" cy="36" r="30.5" fill="#EAD7C0" fill-opacity=".98" stroke="#A6845C" stroke-width="1.6"/>
             <circle cx="36" cy="36" r="26" stroke="#C7A882" stroke-width="1" stroke-dasharray="2.5 2"/>
             <text x="36" y="45" text-anchor="middle" font-size="27" font-weight="bold" fill="#7D5A38">囍</text>
           </svg>
 
-          <svg class="botanical-art absolute -right-2 -top-4 w-10 h-10 opacity-95 z-30" style="animation-delay: -1.1s;" viewBox="0 0 60 60" fill="none">
+          <svg class="botanical-art absolute -right-2 -top-3.5 w-9 h-9 opacity-95 z-30" style="animation-delay: -1.1s;" viewBox="0 0 60 60" fill="none">
             <path d="M48 52 C42 36, 32 24, 16 12" stroke="#7A8768" stroke-width="1.2" stroke-linecap="round"/>
             <path d="M38 36 C50 32, 50 22, 36 26Z" fill="#AEB89C" fill-opacity=".65" stroke="#7A8768" stroke-width=".85"/>
             <circle cx="16" cy="12" r="3.5" fill="#F8C8A8" stroke="#D9946A" stroke-width=".8"/>
           </svg>
-          <svg class="floating-petal absolute right-7 -top-3 w-4 h-4 opacity-95 z-30" style="animation-delay: -1.5s;" viewBox="0 0 36 36" fill="none">
+          <svg class="floating-petal absolute right-7 -top-2.5 w-4 h-4 opacity-95 z-30" style="animation-delay: -1.5s;" viewBox="0 0 36 36" fill="none">
             <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#F7CBD3" stroke="#D48E9D" stroke-width="0.95"/>
           </svg>
 
           <svg class="floating-petal absolute -left-2 -bottom-2 w-4 h-4 opacity-95 z-30" style="animation-delay: -0.7s;" viewBox="0 0 36 36" fill="none">
             <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#B8D4E8" stroke="#89B4D4" stroke-width="1"/>
           </svg>
-          <svg class="floating-petal absolute left-2.5 -bottom-3 w-3.5 h-3.5 opacity-95 z-30" style="animation-delay: -2.2s;" viewBox="0 0 36 36" fill="none">
+          <svg class="floating-petal absolute left-2.5 -bottom-2.5 w-3.5 h-3.5 opacity-95 z-30" style="animation-delay: -2.2s;" viewBox="0 0 36 36" fill="none">
             <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#FFFDF9" stroke="#D8C8B4" stroke-width="1"/>
           </svg>
 
           <div class="relative py-2.5 px-4 bg-[#FAF4EB] border border-[#B89356] rounded-2xl shadow-xl z-20">
             <div class="flex flex-col items-center mb-1">
-              <span class="font-hand-en text-base text-[#8A6834] leading-none">We Tie The Knot</span>
-              <div class="w-12 h-[1px] bg-[#B89356]/45 mt-1"></div>
+              <span class="font-hand-en text-[16px] text-[#8A6834] leading-none">We Tie The Knot</span>
+              <div class="w-10 h-[1px] bg-[#B89356]/45 mt-1"></div>
             </div>
 
-            <p class="text-[12px] text-[#3E3227] leading-[1.55] tracking-[0.11em]">
-              在這特別的一天，我們希望有最重要的您陪伴在側，<br />
-              共同舉杯見證幸福的起點。<br />
+            <p class="text-center text-[12.5px] text-[#3E3227] leading-[1.55] tracking-[0.04em]">
+              在這特別的一天，希望能與最重要的您，<br />
+              共同舉杯見證我們的幸福起點。<br />
               請問您是否願意前來參加我們的婚宴？
             </p>
 
-            <p id="rsvp-couple-sign" class="mt-1 font-hand-en text-[15px] text-[#8A6834] tracking-wider leading-tight"></p>
+            <p id="rsvp-couple-sign" class="mt-1 text-center font-hand-en text-[15.5px] text-[#8A6834] tracking-wider leading-tight"></p>
           </div>
         </div>
 
-        <div class="relative mt-2.5 flex flex-col items-center justify-center gap-1.5 z-20">
-          <div id="rsvp-warning-box" class="hidden w-[90%] mb-0.5 px-3 py-1.5 rounded-xl bg-[#FAF4EB] border border-[#7A1C24]/55 text-[#7A1C24] text-[11px] font-bold tracking-wider shadow-md animate-bounce"></div>
+        <div class="relative mt-2 flex flex-col items-center justify-center gap-1.5 z-20">
+          <div id="rsvp-warning-box"
+            class="hidden w-[92%] max-w-[360px] mb-0.5 px-3 py-2 rounded-xl bg-[#FAF4EB] border border-[#7A1C24]/55 text-[#7A1C24] text-[11px] font-bold shadow-md animate-bounce space-y-1 text-center">
+          </div>
 
           <button type="button" id="btn-yes" onclick="handleYesClick()"
             style="transform: scale(1); transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);"
@@ -377,16 +379,36 @@
       const btnNo = document.getElementById("btn-no");
       const warningBox = document.getElementById("rsvp-warning-box");
 
-      const messages = [
-        "⚠️ 警訊（1/3）：確定不來嗎？請再思考清楚喔，現場有超好吃的喜宴佳餚！",
-        "⚠️ 警訊（2/3）：真的不再考慮一下嗎？沒有您的祝福我們會很想念的～",
-        "⚠️ 最後警訊（3/3）：已經幫您把「是」放到最大了，再按一次「否」就會執行重新循環思考！如果真的無法參與，請連絡新郎或新娘給予祝福!!"
+      const warningSteps = [
+        [
+          "⚠️ 警訊：確定不來嗎？",
+          "請再思考清楚喔，現場有超好吃的喜宴佳餚！"
+        ],
+        [
+          "⚠️ 警訊：真的不再考慮一下嗎？這是第二次詢問了喔！！"
+        ],
+        [
+          "⚠️ 最後警訊：已經幫您把「是」放到最大了，",
+          "再按一次「否」就會執行重新循環思考！",
+          "如果真的無法參與，請連絡新郎或新娘給予祝福"
+        ],
+        [
+          "🔄 已為您重新開啟選擇機會，請傾聽內心最真實的聲音（選「是」就對了）！"
+        ]
       ];
 
       warningBox.classList.remove("hidden");
+      warningBox.innerHTML = "";
+
+      const currentLines = warningSteps[(noClickCount - 1) % warningSteps.length];
+      currentLines.forEach((lineText) => {
+        const lineP = document.createElement("p");
+        lineP.className = "leading-[1.45] tracking-[0.03em] text-center";
+        lineP.textContent = lineText;
+        warningBox.appendChild(lineP);
+      });
 
       if (noClickCount <= 3) {
-        warningBox.textContent = messages[noClickCount - 1];
         const scaleVal = 1 + noClickCount * 0.14;
         btnYes.style.transform = `scale(${scaleVal})`;
         btnYes.style.marginTop = `${noClickCount * 4}px`;
@@ -400,7 +422,6 @@
         btnYes.style.marginTop = "0px";
         btnYes.style.marginBottom = "0px";
         btnNo.textContent = "否，再考慮看看";
-        warningBox.textContent = "🔄 已為您重新開啟選擇機會，請傾聽內心最真實的聲音（選「是」就對了）！";
       }
     }
 
