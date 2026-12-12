@@ -45,7 +45,6 @@
       background: transparent;
     }
 
-    /* 信封拆封與卡片抽出動畫區 */
     #envelope-overlay {
       background-color: #E7D8C5;
       background-image:
@@ -319,12 +318,10 @@
   </style>
 </head>
 <body>
-  <!-- 全站唯一常駐音樂播放器（換頁不重新載入網頁，音樂永遠不中斷） -->
   <audio id="bgm-audio" loop preload="auto"></audio>
 
   <main id="touch-stage" class="page-scroll-container relative w-full max-w-[440px] paper-texture shadow-2xl border-x border-[#B89356]/45">
 
-    <!-- 封面信封層 -->
     <div id="envelope-overlay" onclick="openEnvelope()"
       class="fixed inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] z-50 flex flex-col items-center justify-center px-5 cursor-pointer select-none">
 
@@ -364,7 +361,6 @@
       </p>
     </div>
 
-    <!-- 頂部 6 格播放進度條 -->
     <div id="story-progress-bars" class="sticky top-2 mx-4 z-40 flex gap-1.5">
       <button type="button" onclick="goToSlide(0, true)" aria-label="第1頁" class="cursor-pointer py-1.5 flex-1 bg-transparent"><div class="h-[3px] w-full bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div></button>
       <button type="button" onclick="goToSlide(1, true)" aria-label="第2頁" class="cursor-pointer py-1.5 flex-1 bg-transparent"><div class="h-[3px] w-full bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div></button>
@@ -374,7 +370,6 @@
       <button type="button" onclick="goToSlide(5, true)" aria-label="第6頁" class="cursor-pointer py-1.5 flex-1 bg-transparent"><div class="h-[3px] w-full bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div></button>
     </div>
 
-    <!-- 右上角控制列 -->
     <div class="absolute top-6 right-4 z-40 flex items-center gap-1.5">
       <button type="button" onclick="replayEnvelopeAnimation()" title="重新播放信封動畫"
         class="shrink-0 px-2 h-8 rounded-full bg-[#F3E8D8]/90 backdrop-blur-sm border border-[#B89356] shadow-sm flex items-center justify-center text-[11px] text-[#7A1C24] hover:scale-105 transition">
@@ -397,7 +392,6 @@
       </button>
     </div>
 
-    <!-- 第 1 頁內容容器 -->
     <div id="page1-container" class="relative w-full min-h-[calc(100%-12px)] flex flex-col justify-between overflow-x-hidden">
       <header class="pt-4 px-5 flex items-center justify-between z-20">
         <span class="font-hand-readable text-lg text-[#8A6834] font-semibold">Save The Date</span>
@@ -498,7 +492,6 @@
             <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#C5DFF2" stroke="#7FAAC9" stroke-width="1"/>
           </svg>
 
-          <!-- 新郎區塊 -->
           <div class="relative w-full flex items-start justify-between z-20">
             <div onclick="openPhotoLightbox(document.getElementById('p1-groom-photo').src, document.getElementById('p1-groom-name').textContent + ' · GROOM')"
               title="點擊放大新郎獨照"
@@ -525,7 +518,6 @@
             </div>
           </div>
 
-          <!-- 新娘區塊 -->
           <div class="relative w-full -mt-4 flex items-start justify-between z-20">
             <div class="flex-1 flex justify-center items-start pl-2 pt-12 pb-4 z-20">
               <div class="flex items-start gap-2">
@@ -566,11 +558,9 @@
       </footer>
     </div>
 
-    <!-- 第 2～6 頁無縫載入框 -->
     <iframe id="subpage-frame" src="about:blank"
       class="hidden w-full h-[calc(100%-12px)] border-0"></iframe>
 
-    <!-- 最後一頁按「是」跳出的溫馨提示視窗 -->
     <div id="rsvp-greeting-modal" onclick="closeRsvpGreeting()"
       class="fixed inset-0 z-50 bg-black/65 items-center justify-center p-5 cursor-pointer">
       <div onclick="event.stopPropagation()"
@@ -592,7 +582,6 @@
       </div>
     </div>
 
-    <!-- 照片點擊放大預覽燈箱 -->
     <div id="photo-lightbox" onclick="closePhotoLightbox()"
       class="fixed inset-0 z-50 bg-black/80 flex-col items-center justify-center p-4 cursor-zoom-out">
       <div onclick="event.stopPropagation()" class="relative max-w-[400px] w-full flex flex-col items-center cursor-default">
@@ -659,28 +648,48 @@
       return 0;
     }
 
+    // 延遲啟動＋依頁次（優先第 2 頁與第 4 頁）間隔預載，並具備失敗重試與備援暖快取
     function preloadWeddingPhotos(cfg) {
       if (!cfg || typeof window.Image === "undefined") return;
-      const urls = [];
-      if (cfg.storyPhoto1) urls.push(cfg.storyPhoto1);
-      if (cfg.storyPhoto2) urls.push(cfg.storyPhoto2);
-      if (Array.isArray(cfg.galleryPhotos)) {
-        cfg.galleryPhotos.forEach((item) => {
-          if (item && item.url) urls.push(item.url);
-        });
-      }
-      if (cfg.calendarPhoto) urls.push(cfg.calendarPhoto);
-      if (cfg.rsvpPhoto) urls.push(cfg.rsvpPhoto);
-      if (cfg.coverPhoto) urls.push(cfg.coverPhoto);
 
-      const uniqueUrls = [...new Set(urls)];
+      const galleryUrls = Array.isArray(cfg.galleryPhotos)
+        ? cfg.galleryPhotos.map((item) => item && item.url)
+        : [];
+
+      const orderedUrls = [
+        cfg.storyPhoto1,
+        cfg.storyPhoto2,
+        cfg.calendarPhoto,
+        ...galleryUrls,
+        cfg.rsvpPhoto,
+        cfg.coverPhoto
+      ].filter((src) => typeof src === "string" && src.trim() !== "");
+
+      const uniqueUrls = [...new Set(orderedUrls)];
+      const fallbackSrc = cfg.coverPhoto || uniqueUrls[0] || "";
+
       setTimeout(() => {
-        uniqueUrls.forEach((src) => {
-          const img = new Image();
-          img.decoding = "async";
-          img.src = src;
+        uniqueUrls.forEach((src, index) => {
+          setTimeout(() => {
+            const img = new Image();
+            img.decoding = "async";
+            img.loading = "eager";
+            let retried = false;
+
+            img.onerror = () => {
+              if (!retried) {
+                retried = true;
+                const sep = src.includes("?") ? "&" : "?";
+                img.src = `${src}${sep}retry=1`;
+              } else if (fallbackSrc && img.src !== fallbackSrc) {
+                img.src = fallbackSrc;
+              }
+            };
+
+            img.src = src;
+          }, index * 220);
         });
-      }, 600);
+      }, 1200);
     }
 
     window.addEventListener("DOMContentLoaded", () => {
@@ -946,7 +955,6 @@
       runProgressInterval();
     }
 
-    // 關閉燈箱後使用此函式：保留先前累積的 progressValue，繼續往下跑
     function resumeAutoPlay() {
       if (currentSlide >= totalSlides - 1) return;
       isAutoPlaying = true;
@@ -1016,7 +1024,6 @@
       }
     }
 
-    // 點圖放大：暫停換頁計時，保留目前進度時間
     function openPhotoLightbox(url, caption = "") {
       if (!url) return;
       wasAutoPlayingBeforeLightbox = isAutoPlaying;
@@ -1036,7 +1043,6 @@
       }
     }
 
-    // 關閉相片：從暫停的時間點繼續播放（不歸零）
     function closePhotoLightbox() {
       const lb = document.getElementById("photo-lightbox");
       if (lb) {
