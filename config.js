@@ -13,7 +13,7 @@ const WEDDING_CONFIG = {
 
   // 3. 背景音樂
   BGM_URL: "./bgm.mp3",
-  BGM_START_TIME: 4,
+  BGM_START_TIME: 1,
 
   // 4. Google 表單連結
   GOOGLE_FORM_URL: "https://forms.google.com/",
