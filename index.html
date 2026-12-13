@@ -351,7 +351,7 @@
     #photo-lightbox, #rsvp-greeting-modal {
       display: none;
       opacity: 0;
-      transition: opacity 0.22s ease;
+      transition: opacity 0.2s ease;
       touch-action: manipulation;
     }
     #photo-lightbox.show, #rsvp-greeting-modal.show {
@@ -360,7 +360,7 @@
     }
     #photo-lightbox img {
       transform: scale(0.92);
-      transition: transform 0.25s ease;
+      transition: transform 0.22s ease;
     }
     #photo-lightbox.show img {
       transform: scale(1);
@@ -1106,7 +1106,8 @@
 
   <script>
     let isAutoScrolling = false;
-    let wasScrollingBeforeLightbox = false;
+    let resumeAutoScrollAfterLightbox = false;
+    let ignoreManualScrollUntil = 0;
     let autoScrollTimer = null;
     let scrollAccumulator = 0;
     // 歌曲總長 3 分 12 秒 = 192 秒
@@ -1148,6 +1149,7 @@
       const stage = document.getElementById("touch-stage");
       const target = document.getElementById(sectionId);
       if (!stage || !target) return;
+      resumeAutoScrollAfterLightbox = false;
       stopAutoScroll();
       stage.scrollTo({
         top: target.offsetTop - 4,
@@ -1348,9 +1350,11 @@
       if (stage) {
         stage.addEventListener("scroll", updateReadingProgress, { passive: true });
         stage.addEventListener("touchstart", () => {
+          if (Date.now() < ignoreManualScrollUntil) return;
           if (isAutoScrolling) stopAutoScroll();
         }, { passive: true });
         stage.addEventListener("wheel", () => {
+          if (Date.now() < ignoreManualScrollUntil) return;
           if (isAutoScrolling) stopAutoScroll();
         }, { passive: true });
       }
@@ -1409,6 +1413,7 @@
     }
 
     function toggleAutoScroll() {
+      resumeAutoScrollAfterLightbox = false;
       if (isAutoScrolling) stopAutoScroll();
       else startAutoScroll();
     }
@@ -1482,7 +1487,7 @@
       const stage = document.getElementById("touch-stage");
       const audio = document.getElementById("bgm-audio");
       if (!env) return;
-      wasScrollingBeforeLightbox = false;
+      resumeAutoScrollAfterLightbox = false;
       stopAutoScroll();
       if (stage) stage.scrollTop = 0;
       if (audio) {
@@ -1498,7 +1503,7 @@
     }
 
     function handleNoClick() {
-      wasScrollingBeforeLightbox = false;
+      resumeAutoScrollAfterLightbox = false;
       stopAutoScroll();
       noClickCount++;
       const btnYes = document.getElementById("btn-yes");
@@ -1552,7 +1557,7 @@
     }
 
     function handleYesClick() {
-      wasScrollingBeforeLightbox = false;
+      resumeAutoScrollAfterLightbox = false;
       stopAutoScroll();
       const modal = document.getElementById("rsvp-greeting-modal");
       if (modal) {
@@ -1567,14 +1572,15 @@
         modal.classList.remove("show");
         setTimeout(() => {
           if (!modal.classList.contains("show")) modal.style.display = "none";
-        }, 220);
+        }, 200);
       }
     }
 
     function openPhotoLightbox(url, caption = "") {
       if (!url) return;
-      wasScrollingBeforeLightbox = isAutoScrolling;
+      resumeAutoScrollAfterLightbox = isAutoScrolling;
       stopAutoScroll();
+      ignoreManualScrollUntil = Date.now() + 600;
 
       const lb = document.getElementById("photo-lightbox");
       const img = document.getElementById("lightbox-img");
@@ -1588,15 +1594,16 @@
     }
 
     function closePhotoLightbox() {
-      const shouldResume = wasScrollingBeforeLightbox;
-      wasScrollingBeforeLightbox = false;
+      const shouldResume = resumeAutoScrollAfterLightbox;
+      resumeAutoScrollAfterLightbox = false;
+      ignoreManualScrollUntil = Date.now() + 600;
 
       const lb = document.getElementById("photo-lightbox");
       if (lb) {
         lb.classList.remove("show");
         setTimeout(() => {
           if (!lb.classList.contains("show")) lb.style.display = "none";
-        }, 220);
+        }, 180);
       }
 
       if (shouldResume) {
