@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="shared.css" />
   <script src="config.js"></script>
   <style>
-    body, h1, h2, h3, p, span, button, div {
+    body, h1, h2, h3, p, span, button, div, a {
       font-family: 'LXGW WenKai TC', 'DFKai-SB', 'BiauKai', cursive, serif;
     }
     .font-hand-en {
@@ -31,7 +31,6 @@
       height: 100dvh;
       overflow-y: auto;
       overflow-x: hidden;
-      scroll-behavior: smooth;
       -webkit-overflow-scrolling: touch;
     }
     .page-scroll-container::-webkit-scrollbar {
@@ -45,6 +44,7 @@
       background: transparent;
     }
 
+    /* 信封樣式 */
     #envelope-overlay {
       background-color: #E7D8C5;
       background-image:
@@ -263,6 +263,7 @@
         linear-gradient(to bottom, transparent 0%, black 10%, black 88%, transparent 100%);
       mask-composite: intersect;
     }
+
     .botanical-art {
       pointer-events: none;
       transform-origin: center;
@@ -290,6 +291,42 @@
       0%, 100% { transform: translateY(0) rotate(-9deg); }
       50% { transform: translateY(-4px) rotate(-12deg); }
     }
+    .xi-badge-breath {
+      pointer-events: none;
+      transform-origin: center;
+      animation: xiBreath 3.4s ease-in-out infinite;
+    }
+    @keyframes xiBreath {
+      0%, 100% { transform: scale(.96); }
+      50% { transform: scale(1.06); }
+    }
+    .xi-badge-tilt {
+      pointer-events: none;
+      transform-origin: center;
+      animation: xiTiltBreath 3.5s ease-in-out infinite;
+    }
+    @keyframes xiTiltBreath {
+      0%, 100% { transform: rotate(-15deg) scale(0.96); }
+      50% { transform: rotate(-15deg) scale(1.06); }
+    }
+    .xi-side-big {
+      pointer-events: none;
+      user-select: none;
+      animation: sideBigFloat 5.4s ease-in-out infinite;
+    }
+    @keyframes sideBigFloat {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-5px) rotate(1.5deg); }
+    }
+    .castle-ink-float {
+      pointer-events: none;
+      transform-origin: center center;
+      animation: castleBreath 6.2s ease-in-out infinite;
+    }
+    @keyframes castleBreath {
+      0%, 100% { transform: translateY(0) scale(0.99); }
+      50% { transform: translateY(-3px) scale(1.015); }
+    }
     .floating-petal {
       pointer-events: none;
       animation: petalFloat 6s ease-in-out infinite;
@@ -297,6 +334,16 @@
     @keyframes petalFloat {
       0%, 100% { transform: translateY(0) rotate(0deg); }
       50% { transform: translateY(-7px) rotate(12deg); }
+    }
+    @keyframes heartPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.13); }
+    }
+    .wedding-day-heart {
+      animation: heartPulse 1.8s ease-in-out infinite;
+    }
+    .title-halo {
+      text-shadow: 0 1px 10px rgba(250, 244, 235, 0.96), 0 0 18px rgba(242, 231, 215, 0.9);
     }
 
     #photo-lightbox, #rsvp-greeting-modal {
@@ -322,6 +369,12 @@
 
   <main id="touch-stage" class="page-scroll-container relative w-full max-w-[440px] paper-texture shadow-2xl border-x border-[#B89356]/45">
 
+    <!-- 頂部極細閱讀進度線 -->
+    <div class="sticky top-0 left-0 right-0 z-40 h-[3px] w-full bg-[#B89356]/20 pointer-events-none">
+      <div id="reading-progress-line" class="h-full w-0 bg-[#7A1C24] transition-[width] duration-150"></div>
+    </div>
+
+    <!-- 信封遮罩 -->
     <div id="envelope-overlay" onclick="openEnvelope()"
       class="fixed inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] z-50 flex flex-col items-center justify-center px-5 cursor-pointer select-none">
 
@@ -361,29 +414,21 @@
       </p>
     </div>
 
-    <div id="story-progress-bars" class="sticky top-2 mx-4 z-40 flex gap-1.5">
-      <button type="button" onclick="goToSlide(0, true)" aria-label="第1頁" class="cursor-pointer py-1.5 flex-1 bg-transparent"><div class="h-[3px] w-full bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div></button>
-      <button type="button" onclick="goToSlide(1, true)" aria-label="第2頁" class="cursor-pointer py-1.5 flex-1 bg-transparent"><div class="h-[3px] w-full bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div></button>
-      <button type="button" onclick="goToSlide(2, true)" aria-label="第3頁" class="cursor-pointer py-1.5 flex-1 bg-transparent"><div class="h-[3px] w-full bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div></button>
-      <button type="button" onclick="goToSlide(3, true)" aria-label="第4頁" class="cursor-pointer py-1.5 flex-1 bg-transparent"><div class="h-[3px] w-full bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div></button>
-      <button type="button" onclick="goToSlide(4, true)" aria-label="第5頁" class="cursor-pointer py-1.5 flex-1 bg-transparent"><div class="h-[3px] w-full bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div></button>
-      <button type="button" onclick="goToSlide(5, true)" aria-label="第6頁" class="cursor-pointer py-1.5 flex-1 bg-transparent"><div class="h-[3px] w-full bg-[#B89356]/30 rounded-full overflow-hidden"><div class="progress-fill h-full bg-[#7A1C24] w-0"></div></div></button>
-    </div>
-
-    <div class="absolute top-6 right-4 z-40 flex items-center gap-1.5">
+    <!-- 右上角浮動控制膠囊 -->
+    <div class="sticky top-2.5 float-right mr-4 z-40 flex items-center gap-1.5">
       <button type="button" onclick="replayEnvelopeAnimation()" title="重新播放信封動畫"
-        class="shrink-0 px-2 h-8 rounded-full bg-[#F3E8D8]/90 backdrop-blur-sm border border-[#B89356] shadow-sm flex items-center justify-center text-[11px] text-[#7A1C24] hover:scale-105 transition">
+        class="shrink-0 px-2 h-8 rounded-full bg-[#F3E8D8]/92 backdrop-blur-sm border border-[#B89356] shadow-sm flex items-center justify-center text-[11px] text-[#7A1C24] hover:scale-105 transition cursor-pointer">
         ✉ 信封
       </button>
 
-      <button type="button" id="autoplay-toggle-btn" onclick="toggleAutoPlay()" title="切換自動播放／手動模式"
-        class="shrink-0 px-2.5 h-8 rounded-full bg-[#F3E8D8]/90 backdrop-blur-sm border border-[#B89356] shadow-sm flex items-center gap-1 text-[11px] text-[#7A1C24] hover:scale-105 transition">
-        <span id="autoplay-icon">⏸</span>
-        <span id="autoplay-label">自動播放中</span>
+      <button type="button" id="autoplay-toggle-btn" onclick="toggleAutoScroll()" title="切換自動下滑／手動閱讀"
+        class="shrink-0 px-2.5 h-8 rounded-full bg-[#F3E8D8]/92 backdrop-blur-sm border border-[#B89356] shadow-sm flex items-center gap-1 text-[11px] text-[#7A1C24] hover:scale-105 transition cursor-pointer">
+        <span id="autoplay-icon">▶</span>
+        <span id="autoplay-label">自動下滑</span>
       </button>
 
       <button type="button" onclick="toggleMusic()" title="開啟/暫停背景音樂"
-        class="shrink-0 w-8 h-8 rounded-full bg-[#F3E8D8]/90 backdrop-blur-sm border border-[#B89356] shadow-sm flex items-center justify-center text-[#7A1C24] hover:scale-105 transition">
+        class="shrink-0 w-8 h-8 rounded-full bg-[#F3E8D8]/92 backdrop-blur-sm border border-[#B89356] shadow-sm flex items-center justify-center text-[#7A1C24] hover:scale-105 transition cursor-pointer">
         <svg id="music-icon" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M9 18V5l12-2v13"></path>
           <circle cx="6" cy="18" r="3"></circle>
@@ -392,12 +437,13 @@
       </button>
     </div>
 
-    <div id="page1-container" class="relative w-full min-h-[calc(100%-12px)] flex flex-col justify-between overflow-x-hidden">
-      <header class="pt-4 px-5 flex items-center justify-between z-20">
+    <!-- ==================== 區塊 1：新人介紹 ==================== -->
+    <div id="section-couple" class="relative w-full flex flex-col justify-between overflow-x-hidden pt-1 pb-2">
+      <header class="pt-3 px-5 flex items-center justify-between z-20">
         <span class="font-hand-readable text-lg text-[#8A6834] font-semibold">Save The Date</span>
       </header>
 
-      <section class="relative flex-1 flex flex-col justify-between pt-1 pb-4 text-center z-10">
+      <section class="relative flex-1 flex flex-col justify-between pt-0.5 pb-2 text-center z-10">
         <svg class="botanical-art" style="position:absolute; left:-10px; top:0px; width:96px; height:112px; opacity:0.9; z-index:10;" viewBox="0 0 110 130" fill="none">
           <path d="M10 115 C24 80,46 48,82 16" stroke="#6E7E5E" stroke-width="1.35" stroke-linecap="round"/>
           <path d="M26 84 C12 76,12 62,28 68 C34 71,31 80,26 84Z" fill="#9EB08B" fill-opacity=".75" stroke="#6E7E5E" stroke-width=".95"/>
@@ -415,92 +461,24 @@
           <path d="M22 25 C14 20, 16 12, 26 18Z" fill="#9EB08B" fill-opacity=".75" stroke="#6E7E5E" stroke-width=".85"/>
         </svg>
 
-        <div class="relative flex-1 flex flex-col justify-between my-0.5 z-10">
+        <div class="relative flex-1 flex flex-col justify-between z-10">
           <div class="xi-side-right"
-            style="position:absolute; right:-10px; top:206px; font-size:164px; line-height:1; font-weight:bold; color:rgba(138,104,52,0.18); z-index:10;"
+            style="position:absolute; right:-10px; top:190px; font-size:164px; line-height:1; font-weight:bold; color:rgba(138,104,52,0.18); z-index:10;"
             aria-hidden="true">囍</div>
 
           <div class="xi-side-left"
-            style="position:absolute; left:-24px; bottom:10px; font-size:178px; line-height:1; font-weight:bold; color:rgba(138,104,52,0.16); z-index:0;"
+            style="position:absolute; left:-24px; bottom:6px; font-size:178px; line-height:1; font-weight:bold; color:rgba(138,104,52,0.16); z-index:0;"
             aria-hidden="true">囍</div>
-
-          <svg class="botanical-art" style="position:absolute; right:18px; top:198px; width:34px; height:34px; opacity:0.98; z-index:25; animation-delay:-0.9s;" viewBox="0 0 48 48" fill="none">
-            <ellipse cx="24" cy="10" rx="5" ry="7.5" fill="#F8C8A8" stroke="#D9946A" stroke-width="0.95"/>
-            <ellipse cx="35.5" cy="15.5" rx="5" ry="7.5" transform="rotate(51 35.5 15.5)" fill="#FAD6BE" stroke="#D9946A" stroke-width="0.95"/>
-            <ellipse cx="38" cy="28" rx="5" ry="7.5" transform="rotate(102 38 28)" fill="#F8C8A8" stroke="#D9946A" stroke-width="0.95"/>
-            <ellipse cx="30" cy="38" rx="5" ry="7.5" transform="rotate(154 30 38)" fill="#FAD6BE" stroke="#D9946A" stroke-width="0.95"/>
-            <ellipse cx="18" cy="38" rx="5" ry="7.5" transform="rotate(-154 18 38)" fill="#F8C8A8" stroke="#D9946A" stroke-width="0.95"/>
-            <ellipse cx="10" cy="28" rx="5" ry="7.5" transform="rotate(-102 10 28)" fill="#FAD6BE" stroke="#D9946A" stroke-width="0.95"/>
-            <ellipse cx="12.5" cy="15.5" rx="5" ry="7.5" transform="rotate(-51 12.5 15.5)" fill="#F8C8A8" stroke="#D9946A" stroke-width="0.95"/>
-            <circle cx="24" cy="24" r="3.8" fill="#F6E0B8" stroke="#C5904B" stroke-width="0.85"/>
-          </svg>
-
-          <svg class="botanical-art" style="position:absolute; left:10px; bottom:138px; width:34px; height:34px; opacity:0.98; z-index:25; animation-delay:-2.1s;" viewBox="0 0 48 48" fill="none">
-            <ellipse cx="24" cy="10" rx="5" ry="7.5" fill="#F8C8A8" stroke="#D9946A" stroke-width="0.95"/>
-            <ellipse cx="35.5" cy="15.5" rx="5" ry="7.5" transform="rotate(51 35.5 15.5)" fill="#FAD6BE" stroke="#D9946A" stroke-width="0.95"/>
-            <ellipse cx="38" cy="28" rx="5" ry="7.5" transform="rotate(102 38 28)" fill="#F8C8A8" stroke="#D9946A" stroke-width="0.95"/>
-            <ellipse cx="30" cy="38" rx="5" ry="7.5" transform="rotate(154 30 38)" fill="#FAD6BE" stroke="#D9946A" stroke-width="0.95"/>
-            <ellipse cx="18" cy="38" rx="5" ry="7.5" transform="rotate(-154 18 38)" fill="#F8C8A8" stroke="#D9946A" stroke-width="0.95"/>
-            <ellipse cx="10" cy="28" rx="5" ry="7.5" transform="rotate(-102 10 28)" fill="#FAD6BE" stroke="#D9946A" stroke-width="0.95"/>
-            <ellipse cx="12.5" cy="15.5" rx="5" ry="7.5" transform="rotate(-51 12.5 15.5)" fill="#F8C8A8" stroke="#D9946A" stroke-width="0.95"/>
-            <circle cx="24" cy="24" r="3.8" fill="#F6E0B8" stroke="#C5904B" stroke-width="0.85"/>
-          </svg>
-
-          <svg class="floating-petal" style="position:absolute; right:14px; top:242px; width:17px; height:17px; opacity:0.95; z-index:25; animation-delay:-0.7s;" viewBox="0 0 36 36" fill="none">
-            <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#FFFDF9" stroke="#D8C8B4" stroke-width="1"/>
-          </svg>
-          <svg class="floating-petal" style="position:absolute; right:68px; top:268px; width:17px; height:17px; opacity:0.95; z-index:25; animation-delay:-1.6s;" viewBox="0 0 36 36" fill="none">
-            <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#7A1C24" fill-opacity=".85" stroke="#5A1218" stroke-width=".9"/>
-          </svg>
-          <svg class="botanical-art" style="position:absolute; right:10px; top:286px; width:36px; height:36px; opacity:0.9; z-index:15; animation-delay:-2.3s;" viewBox="0 0 48 48" fill="none">
-            <path d="M10 38 C20 26, 30 18, 40 10" stroke="#6E7E5E" stroke-width="1.2" stroke-linecap="round"/>
-            <path d="M22 25 C14 20, 16 12, 26 18Z" fill="#9EB08B" fill-opacity=".75" stroke="#6E7E5E" stroke-width=".85"/>
-          </svg>
-
-          <svg class="floating-petal" style="position:absolute; left:228px; top:356px; width:19px; height:19px; opacity:0.95; z-index:25; animation-delay:-0.9s;" viewBox="0 0 36 36" fill="none">
-            <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#7A1C24" fill-opacity=".85" stroke="#5A1218" stroke-width=".9"/>
-          </svg>
-          <svg class="floating-petal" style="position:absolute; left:166px; top:388px; width:17px; height:17px; opacity:0.95; z-index:25; animation-delay:-1.8s;" viewBox="0 0 36 36" fill="none">
-            <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#F7CBD3" stroke="#D48E9D" stroke-width="0.95"/>
-          </svg>
-          <svg class="floating-petal" style="position:absolute; left:274px; top:378px; width:17px; height:17px; opacity:0.95; z-index:25; animation-delay:-2.4s;" viewBox="0 0 36 36" fill="none">
-            <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#FFFDF9" stroke="#D8C8B4" stroke-width="1"/>
-          </svg>
-          <svg class="floating-petal" style="position:absolute; left:22px; top:416px; width:17px; height:17px; opacity:0.95; z-index:25; animation-delay:-1.3s;" viewBox="0 0 36 36" fill="none">
-            <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#C5DFF2" stroke="#7FAAC9" stroke-width="1"/>
-          </svg>
-          <svg class="botanical-art" style="position:absolute; left:196px; top:332px; width:36px; height:36px; opacity:0.9; z-index:15; animation-delay:-2.2s;" viewBox="0 0 48 48" fill="none">
-            <path d="M8 40 C18 28, 28 18, 38 10" stroke="#6E7E5E" stroke-width="1.25" stroke-linecap="round"/>
-            <path d="M20 26 C10 22, 12 13, 23 19Z" fill="#9EB08B" fill-opacity=".75" stroke="#6E7E5E" stroke-width=".9"/>
-          </svg>
-
-          <svg class="botanical-art" style="position:absolute; left:-4px; bottom:56px; width:56px; height:64px; opacity:0.9; z-index:15; animation-delay:-1.5s;" viewBox="0 0 64 76" fill="none">
-            <path d="M14 68 C20 48, 28 30, 40 12" stroke="#6E7E5E" stroke-width="1.25" stroke-linecap="round"/>
-            <path d="M20 50 C8 45, 10 34, 22 40Z" fill="#9EB08B" fill-opacity=".75" stroke="#6E7E5E" stroke-width=".9"/>
-            <path d="M28 34 C38 30, 42 21, 31 23Z" fill="#8A9E76" fill-opacity=".75" stroke="#6E7E5E" stroke-width=".9"/>
-          </svg>
-          <svg class="floating-petal" style="position:absolute; left:18px; bottom:46px; width:17px; height:17px; opacity:0.95; z-index:25; animation-delay:-0.5s;" viewBox="0 0 36 36" fill="none">
-            <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#F7CBD3" stroke="#D48E9D" stroke-width="0.95"/>
-          </svg>
-          <svg class="floating-petal" style="position:absolute; left:146px; bottom:32px; width:17px; height:17px; opacity:0.95; z-index:25; animation-delay:-1.9s;" viewBox="0 0 36 36" fill="none">
-            <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#7A1C24" fill-opacity=".85" stroke="#5A1218" stroke-width=".9"/>
-          </svg>
-          <svg class="floating-petal" style="position:absolute; left:104px; bottom:68px; width:16px; height:16px; opacity:0.95; z-index:25; animation-delay:-2.6s;" viewBox="0 0 36 36" fill="none">
-            <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#FFFDF9" stroke="#D8C8B4" stroke-width="1"/>
-          </svg>
-          <svg class="floating-petal" style="position:absolute; left:182px; bottom:58px; width:16px; height:16px; opacity:0.95; z-index:25; animation-delay:-1.2s;" viewBox="0 0 36 36" fill="none">
-            <path d="M18 4C11 11 9 20 18 32C27 20 25 11 18 4Z" fill="#C5DFF2" stroke="#7FAAC9" stroke-width="1"/>
-          </svg>
 
           <div class="relative w-full flex items-start justify-between z-20">
             <div onclick="openPhotoLightbox(document.getElementById('p1-groom-photo').src, document.getElementById('p1-groom-name').textContent + ' · GROOM')"
               title="點擊放大新郎獨照"
               class="photo-edge-fade relative z-30 w-[65%] shrink-0 aspect-[3/4] overflow-hidden cursor-zoom-in group">
-              <img id="p1-groom-photo" src="" alt="新郎單獨照" decoding="async"
+              <img id="p1-groom-photo" src="" alt="新郎單獨照" loading="eager" decoding="async"
                 class="w-full h-full object-cover object-[50%_25%] group-hover:scale-105 transition-transform duration-500" />
             </div>
 
-            <div class="flex-1 flex justify-start items-start pt-14 pl-3.5 pr-1.5 z-20">
+            <div class="flex-1 flex justify-start items-start pt-12 pl-3.5 pr-1.5 z-20">
               <div class="flex items-start gap-2">
                 <p id="p1-groom-en" class="vertical-en-text font-hand-readable text-[26px] font-semibold text-[#7A1C24] leading-none whitespace-nowrap">
                   Jun-Bang
@@ -518,8 +496,8 @@
             </div>
           </div>
 
-          <div class="relative w-full -mt-4 flex items-start justify-between z-20">
-            <div class="flex-1 flex justify-center items-start pl-2 pt-12 pb-4 z-20">
+          <div class="relative w-full -mt-5 flex items-start justify-between z-20">
+            <div class="flex-1 flex justify-center items-start pl-2 pt-10 pb-2 z-20">
               <div class="flex items-start gap-2">
                 <div class="rotate-180 flex items-start gap-1">
                   <h1 id="p1-bride-name" class="vertical-cn-name text-[28px] font-bold text-[#3E3227] leading-none whitespace-nowrap">
@@ -539,28 +517,451 @@
             <div onclick="openPhotoLightbox(document.getElementById('p1-bride-photo').src, document.getElementById('p1-bride-name').textContent + ' · BRIDE')"
               title="點擊放大新娘獨照"
               class="photo-edge-fade relative z-30 w-[65%] shrink-0 aspect-[3/4] overflow-hidden cursor-zoom-in group">
-              <img id="p1-bride-photo" src="" alt="新娘單獨照" decoding="async"
+              <img id="p1-bride-photo" src="" alt="新娘單獨照" loading="eager" decoding="async"
                 class="w-full h-full object-cover object-[50%_25%] group-hover:scale-105 transition-transform duration-500" />
             </div>
           </div>
         </div>
 
-        <div class="relative flex flex-col items-center px-4 z-40 mt-2 mb-1">
-          <button type="button" onclick="openInvitation()"
-            class="w-full py-2.5 rounded-full bg-[#7A1C24] text-[#F3E8D8] text-sm tracking-[0.25em] shadow-md hover:bg-[#9E2A35] active:scale-95 transition cursor-pointer">
-            開啟我們的故事
+        <div class="relative flex flex-col items-center px-4 z-40 mt-1.5">
+          <button type="button" onclick="scrollToSection('section-story')"
+            class="w-full py-2 rounded-full bg-[#7A1C24] text-[#F3E8D8] text-sm tracking-[0.25em] shadow-md hover:bg-[#9E2A35] active:scale-95 transition cursor-pointer">
+            開啟我們的故事 ↓
           </button>
         </div>
       </section>
 
-      <footer class="py-2 text-center z-20">
+      <footer class="py-1 text-center z-20">
         <span class="font-hand-readable text-xs tracking-[0.18em] text-[#8A6834]/85">Forever &amp; Always</span>
       </footer>
     </div>
 
-    <iframe id="subpage-frame" src="about:blank"
-      class="hidden w-full h-[calc(100%-12px)] border-0"></iframe>
+    <!-- ==================== 區塊 2：愛情故事 ==================== -->
+    <div id="section-story" class="relative w-full flex flex-col overflow-x-hidden px-4 py-1">
+      <header class="pt-0.5 px-2 flex items-center justify-between z-10">
+        <span class="font-en text-xs tracking-[0.25em] text-[#8A6834]">OUR STORY</span>
+      </header>
 
+      <section class="relative flex-1 flex flex-col pt-0.5 pb-1">
+        <svg class="botanical-art absolute -left-3 top-0 w-24 h-28 opacity-80 z-10" viewBox="0 0 110 130" fill="none">
+          <path d="M10 115 C24 80,46 48,82 16" stroke="#7A8768" stroke-width="1.25"/>
+          <path d="M26 84 C12 76,12 62,28 68 C34 71,31 80,26 84Z" fill="#AEB89C" fill-opacity=".55" stroke="#7A8768"/>
+          <path d="M44 58 C58 56,66 46,52 42 C45 40,42 50,44 58Z" fill="#98A684" fill-opacity=".55" stroke="#7A8768"/>
+        </svg>
+
+        <div class="xi-side-big"
+          style="position:absolute; left:-24px; top:48px; font-size:205px; line-height:1; font-weight:bold; color:rgba(138,104,52,0.18); z-index:0;"
+          aria-hidden="true">囍</div>
+
+        <div class="text-center z-20">
+          <p class="font-en text-[11px] tracking-[0.28em] text-[#8A6834]">OUR LOVE STORY</p>
+          <h2 class="text-xl font-bold tracking-[0.14em] text-[#3E3227]">我們的愛情故事</h2>
+          <div class="w-12 h-[1px] bg-[#B89356] mx-auto mt-1"></div>
+        </div>
+
+        <div class="relative w-full h-[435px] flex-none mt-1.5 mb-1.5 z-20">
+          <div onclick="openPhotoLightbox(document.getElementById('p2-photo1').src, '甜蜜合照')"
+            title="點擊放大照片"
+            class="absolute right-[-1%] top-[18px] w-[60%] aspect-square rounded-full p-1 bg-[#EFE3D2] border-2 border-[#B89356] shadow-xl overflow-hidden cursor-zoom-in z-10">
+            <div class="w-full h-full rounded-full overflow-hidden bg-[#E5D7C3]">
+              <img id="p2-photo1" src="" alt="甜蜜合照" loading="eager" decoding="async"
+                class="w-full h-full object-cover object-[35%_50%]">
+            </div>
+          </div>
+
+          <div onclick="openPhotoLightbox(document.getElementById('p2-photo2').src, '拍立得回憶照')"
+            title="點擊放大照片"
+            class="absolute left-[2%] top-[210px] w-[72%] bg-[#FAF4EB] p-1.5 pb-2.5 border border-[#B89356]/80 shadow-xl -rotate-[5deg] cursor-zoom-in z-20">
+            <div class="aspect-[4/3] overflow-hidden bg-[#E5D7C3]">
+              <img id="p2-photo2" src="" alt="拍立得回憶照" loading="eager" decoding="async"
+                class="w-full h-full object-cover">
+            </div>
+          </div>
+
+          <svg class="xi-badge-breath absolute right-1.5 bottom-12 w-[68px] h-[68px] opacity-95 z-30"
+            style="animation-delay: -1.6s;" viewBox="0 0 72 72" fill="none">
+            <circle cx="36" cy="36" r="30.5" fill="#EAD7C0" fill-opacity=".9" stroke="#A6845C" stroke-width="1.5"/>
+            <circle cx="36" cy="36" r="26" stroke="#C7A882" stroke-dasharray="2.5 2"/>
+            <text x="36" y="45" text-anchor="middle" font-size="28" font-weight="bold" fill="#7D5A38">囍</text>
+          </svg>
+        </div>
+
+        <div class="relative mt-0.5 mb-1 px-0.5 z-20">
+          <div id="p2-stories-list" class="rounded-xl border border-[#A6865B]/85 px-3.5 py-3 shadow-sm space-y-2.5 text-left"
+            style="background:linear-gradient(160deg,#DFCBB2 0%,#D3BA9B 100%);">
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== 區塊 3：甜蜜婚紗寫真 ==================== -->
+    <div id="section-gallery" class="relative w-full flex flex-col overflow-x-hidden px-4 py-1 text-center">
+      <header class="pt-0.5 px-2 flex items-center justify-between z-20">
+        <span class="font-en text-xs tracking-[0.25em] text-[#8A6834]">GALLERY</span>
+      </header>
+
+      <section class="relative flex-1 flex flex-col justify-between pt-0.5 pb-1 z-10">
+        <div class="relative z-20 mt-0.5 mb-2">
+          <p class="font-en text-[11px] tracking-[0.28em] text-[#8A6834]">SWEET MOMENTS</p>
+          <h2 class="text-xl font-bold tracking-[0.16em] text-[#3E3227]">甜蜜婚紗寫真</h2>
+          <div class="w-12 h-[1px] bg-[#B89356] mx-auto mt-1"></div>
+        </div>
+
+        <div class="relative my-0.5 z-20">
+          <svg class="xi-badge-breath absolute -left-2 -top-3 w-[56px] h-[56px] opacity-95 z-30"
+            viewBox="0 0 72 72" fill="none" aria-label="左上囍字徽章">
+            <circle cx="36" cy="36" r="30.5" fill="#EAD7C0" fill-opacity=".96" stroke="#A6845C" stroke-width="1.6"/>
+            <circle cx="36" cy="36" r="26" stroke="#C7A882" stroke-width="1" stroke-dasharray="2.5 2"/>
+            <text x="36" y="45" text-anchor="middle" font-size="27" font-weight="bold" fill="#7D5A38">囍</text>
+          </svg>
+
+          <div class="xi-side-big"
+            style="position:absolute; left:-36px; top:38px; font-size:190px; line-height:1; font-weight:bold; color:rgba(138,104,52,0.16); z-index:0;"
+            aria-hidden="true">囍</div>
+
+          <div class="xi-side-big"
+            style="position:absolute; right:-36px; bottom:24px; font-size:190px; line-height:1; font-weight:bold; color:rgba(138,104,52,0.16); z-index:0;"
+            aria-hidden="true">囍</div>
+
+          <div class="relative grid grid-cols-2 gap-2.5 z-20">
+            <div onclick="openPhotoLightbox(document.getElementById('p3-photo1').src, document.getElementById('p3-cap1').textContent)"
+              title="點擊放大照片"
+              class="bg-[#FAF4EB] p-1.5 pb-2 border border-[#B89356]/75 shadow-lg -rotate-[1.2deg] cursor-zoom-in group transition hover:rotate-0">
+              <div class="aspect-[3/4] overflow-hidden bg-[#E5D7C3]">
+                <img id="p3-photo1" src="" alt="靠岸有我" loading="eager" decoding="async"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              </div>
+              <p id="p3-cap1" class="text-[11.5px] text-[#5C4938] tracking-[0.18em] pt-1">靠岸有我</p>
+            </div>
+
+            <div onclick="openPhotoLightbox(document.getElementById('p3-photo2').src, document.getElementById('p3-cap2').textContent)"
+              title="點擊放大照片"
+              class="bg-[#FAF4EB] p-1.5 pb-2 border border-[#B89356]/75 shadow-lg rotate-[1.2deg] cursor-zoom-in group transition hover:rotate-0">
+              <div class="aspect-[3/4] overflow-hidden bg-[#E5D7C3]">
+                <img id="p3-photo2" src="" alt="目光之最" loading="eager" decoding="async"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              </div>
+              <p id="p3-cap2" class="text-[11.5px] text-[#5C4938] tracking-[0.18em] pt-1">目光之最</p>
+            </div>
+
+            <div onclick="openPhotoLightbox(document.getElementById('p3-photo3').src, document.getElementById('p3-cap3').textContent)"
+              title="點擊放大照片"
+              class="bg-[#FAF4EB] p-1.5 pb-2 border border-[#B89356]/75 shadow-lg rotate-[1deg] cursor-zoom-in group transition hover:rotate-0">
+              <div class="aspect-[3/4] overflow-hidden bg-[#E5D7C3]">
+                <img id="p3-photo3" src="" alt="並肩所愛" loading="eager" decoding="async"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              </div>
+              <p id="p3-cap3" class="text-[11.5px] text-[#5C4938] tracking-[0.18em] pt-1">並肩所愛</p>
+            </div>
+
+            <div onclick="openPhotoLightbox(document.getElementById('p3-photo4').src, document.getElementById('p3-cap4').textContent)"
+              title="點擊放大照片"
+              class="bg-[#FAF4EB] p-1.5 pb-2 border border-[#B89356]/75 shadow-lg -rotate-[1deg] cursor-zoom-in group transition hover:rotate-0">
+              <div class="aspect-[3/4] overflow-hidden bg-[#E5D7C3]">
+                <img id="p3-photo4" src="" alt="餘生與你" loading="eager" decoding="async"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              </div>
+              <p id="p3-cap4" class="text-[11.5px] text-[#5C4938] tracking-[0.18em] pt-1">餘生與你</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative py-2 z-10">
+          <p id="p3-quote" class="relative text-xs text-[#4F3F31] tracking-[0.16em] z-10">
+            「潮汐之間，晴光為證，有你相伴，奔赴餘生。」
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== 區塊 4：婚禮日曆與倒數 ==================== -->
+    <div id="section-calendar" class="relative w-full flex flex-col overflow-x-hidden px-4 py-1 text-center">
+      <header class="pt-0.5 px-2 flex items-center justify-between z-20">
+        <span class="font-en text-xs tracking-[0.25em] text-[#8A6834]">SAVE THE DATE</span>
+      </header>
+
+      <section class="relative flex-1 flex flex-col justify-between pt-0.5 pb-1 z-10">
+        <div class="relative z-20 mt-0.5 mb-2">
+          <p class="font-en text-[11px] tracking-[0.28em] text-[#8A6834]">WEDDING CALENDAR</p>
+          <h2 class="text-xl font-bold tracking-[0.16em] text-[#3E3227]">重要日子・幸福倒數</h2>
+          <div class="w-12 h-[1px] bg-[#B89356] mx-auto mt-1"></div>
+        </div>
+
+        <div class="relative flex flex-col items-center gap-2 z-10">
+          <div class="relative w-full flex justify-center z-20">
+            <svg class="xi-badge-tilt absolute left-2 -top-4 w-[62px] h-[62px] opacity-95 z-30"
+              viewBox="0 0 72 72" fill="none">
+              <circle cx="36" cy="36" r="30.5" fill="#EAD7C0" fill-opacity=".96" stroke="#A6845C" stroke-width="1.6"/>
+              <circle cx="36" cy="36" r="26" stroke="#C7A882" stroke-width="1" stroke-dasharray="2.5 2"/>
+              <text x="36" y="45" text-anchor="middle" font-size="27" font-weight="bold" fill="#7D5A38">囍</text>
+            </svg>
+
+            <div onclick="openPhotoLightbox(document.getElementById('p4-photo').src, document.getElementById('p4-photo-cap').textContent || '定格幸福瞬間')"
+              title="點擊放大照片"
+              class="relative w-[84%] bg-[#FAF4EB] p-2 pb-2 border border-[#B89356]/85 shadow-xl -rotate-[1.5deg] cursor-zoom-in group transition hover:rotate-0">
+              <div class="aspect-[4/3] overflow-hidden bg-[#E5D7C3] relative">
+                <img id="p4-photo" src="" alt="婚禮日曆紀念寫真" loading="eager" decoding="async"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              </div>
+              <div class="flex items-center justify-between px-2 pt-1">
+                <span class="font-hand-en text-base text-[#8A6834]">Forever Begins</span>
+                <span id="p4-photo-cap" class="text-xs text-[#5C4938] tracking-[0.16em]">許下今生約定</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="relative w-[90%] mx-auto z-10">
+            <div class="rounded-2xl bg-[#FAF4EB]/94 border border-[#B89356]/80 px-3.5 pt-2 pb-2 shadow-md">
+              <div class="flex items-center justify-between border-b border-[#B89356]/35 pb-1 mb-0.5">
+                <div class="flex items-baseline gap-2">
+                  <span id="cal-year" class="font-en text-xs tracking-[0.18em] text-[#8A6834]">2027</span>
+                  <span id="cal-month-title" class="text-sm font-bold tracking-[0.14em] text-[#7A1C24]">一月 · JANUARY</span>
+                </div>
+                <span id="cal-date-badge" class="px-2.5 py-0.5 rounded-full bg-[#7A1C24] text-[#F3E8D8] text-[10.5px] tracking-[0.12em]">
+                  1月30日(六) 囍
+                </span>
+              </div>
+
+              <div class="grid grid-cols-7 gap-0.5 text-[10px] font-bold text-[#8A6834] mb-0.5">
+                <span class="text-[#7A1C24]">日</span>
+                <span>一</span>
+                <span>二</span>
+                <span>三</span>
+                <span>四</span>
+                <span>五</span>
+                <span class="text-[#7A1C24]">六</span>
+              </div>
+
+              <div id="calendar-grid" class="grid grid-cols-7 gap-y-0.5 gap-x-0.5 text-[11.5px] text-[#3E3227]"></div>
+            </div>
+          </div>
+
+          <div class="relative w-[92%] mx-auto rounded-xl border border-[#A6865B]/80 px-3.5 py-2 shadow-sm z-20"
+            style="background: linear-gradient(160deg, #DFCBB2 0%, #D3BA9B 100%);">
+            <p class="text-[10.5px] tracking-[0.2em] text-[#4F3F31] font-bold mb-1">距離我們步入禮堂還有</p>
+            <div class="grid grid-cols-4 gap-2 text-center">
+              <div class="bg-[#FAF4EB]/90 rounded-lg py-1 border border-[#B89356]/55">
+                <span id="cd-days" class="font-en text-base font-bold text-[#7A1C24] block leading-tight">00</span>
+                <span class="text-[9.5px] text-[#6B5A48] tracking-widest">天</span>
+              </div>
+              <div class="bg-[#FAF4EB]/90 rounded-lg py-1 border border-[#B89356]/55">
+                <span id="cd-hours" class="font-en text-base font-bold text-[#7A1C24] block leading-tight">00</span>
+                <span class="text-[9.5px] text-[#6B5A48] tracking-widest">時</span>
+              </div>
+              <div class="bg-[#FAF4EB]/90 rounded-lg py-1 border border-[#B89356]/55">
+                <span id="cd-mins" class="font-en text-base font-bold text-[#7A1C24] block leading-tight">00</span>
+                <span class="text-[9.5px] text-[#6B5A48] tracking-widest">分</span>
+              </div>
+              <div class="bg-[#FAF4EB]/90 rounded-lg py-1 border border-[#B89356]/55">
+                <span id="cd-secs" class="font-en text-base font-bold text-[#7A1C24] block leading-tight">00</span>
+                <span class="text-[9.5px] text-[#6B5A48] tracking-widest">秒</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== 區塊 5：喜宴時間與地點 ==================== -->
+    <div id="section-banquet" class="relative w-full flex flex-col overflow-x-hidden px-5 py-1">
+      <header class="pt-0.5 px-1 flex items-center justify-between z-20">
+        <span class="font-en text-xs tracking-[0.25em] text-[#8A6834] uppercase">Banquet Info</span>
+      </header>
+
+      <section class="relative flex-1 flex flex-col justify-start pt-0.5 pb-1 gap-1.5 z-10">
+        <div class="relative text-center z-20 mt-0.5">
+          <p class="font-en text-[11px] tracking-[0.28em] text-[#8A6834] uppercase">Wedding Banquet</p>
+          <h2 class="text-xl font-bold tracking-[0.16em] text-[#3E3227]">喜宴時間與地點</h2>
+          <div class="w-12 h-[1px] bg-[#B89356] mx-auto mt-1"></div>
+        </div>
+
+        <!-- 水墨城堡插畫 -->
+        <div class="relative w-full flex justify-center items-center z-10 pointer-events-none">
+          <svg class="castle-ink-float w-[275px] h-[122px] opacity-94" viewBox="0 0 320 154" fill="none" aria-label="水墨童話城堡插畫">
+            <defs>
+              <linearGradient id="inkWallMain" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#8A6834" stop-opacity="0.35"/>
+                <stop offset="68%" stop-color="#A6845C" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="#EADCC8" stop-opacity="0.04"/>
+              </linearGradient>
+              <linearGradient id="inkWallSide" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#7D5A38" stop-opacity="0.27"/>
+                <stop offset="75%" stop-color="#B89356" stop-opacity="0.14"/>
+                <stop offset="100%" stop-color="#EADCC8" stop-opacity="0.02"/>
+              </linearGradient>
+              <linearGradient id="inkRoof" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#7A1C24" stop-opacity="0.33"/>
+                <stop offset="100%" stop-color="#8A6834" stop-opacity="0.28"/>
+              </linearGradient>
+              <radialGradient id="inkMist" cx="50%" cy="60%" r="50%">
+                <stop offset="0%" stop-color="#C7A882" stop-opacity="0.28"/>
+                <stop offset="100%" stop-color="#EADCC8" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="160" cy="98" rx="138" ry="44" fill="url(#inkMist)"/>
+            <rect x="62" y="78" width="18" height="62" fill="url(#inkWallSide)" stroke="#9C7A49" stroke-width="0.85" stroke-opacity="0.55"/>
+            <polygon points="59,78 71,52 83,78" fill="url(#inkRoof)" stroke="#8A6834" stroke-width="0.9" stroke-opacity="0.65"/>
+            <rect x="240" y="78" width="18" height="62" fill="url(#inkWallSide)" stroke="#9C7A49" stroke-width="0.85" stroke-opacity="0.55"/>
+            <polygon points="237,78 249,52 261,78" fill="url(#inkRoof)" stroke="#8A6834" stroke-width="0.9" stroke-opacity="0.65"/>
+            <rect x="90" y="66" width="28" height="76" fill="url(#inkWallSide)" stroke="#8A6834" stroke-width="0.95" stroke-opacity="0.65"/>
+            <polygon points="86,66 104,34 122,66" fill="url(#inkRoof)" stroke="#8A6834" stroke-width="1" stroke-opacity="0.7"/>
+            <rect x="202" y="66" width="28" height="76" fill="url(#inkWallSide)" stroke="#8A6834" stroke-width="0.95" stroke-opacity="0.65"/>
+            <polygon points="198,66 216,34 234,66" fill="url(#inkRoof)" stroke="#8A6834" stroke-width="1" stroke-opacity="0.7"/>
+            <rect x="80" y="98" width="160" height="44" fill="url(#inkWallSide)" stroke="#8A6834" stroke-width="0.85" stroke-opacity="0.55"/>
+            <rect x="134" y="48" width="52" height="94" fill="url(#inkWallMain)" stroke="#8A6834" stroke-width="1.1" stroke-opacity="0.75"/>
+            <polygon points="128,48 160,10 192,48" fill="url(#inkRoof)" stroke="#8A6834" stroke-width="1.1" stroke-opacity="0.8"/>
+            <path d="M149 142 L149 118 A11 11 0 0 1 171 118 L171 142 Z" fill="#FAF4EB" fill-opacity="0.78" stroke="#8A6834" stroke-width="1"/>
+          </svg>
+        </div>
+
+        <!-- 喜宴資訊卡片 -->
+        <div class="relative z-20">
+          <svg class="xi-badge-tilt absolute -left-2.5 -top-4 w-[54px] h-[54px] opacity-95 z-30"
+            viewBox="0 0 72 72" fill="none">
+            <circle cx="36" cy="36" r="30.5" fill="#EAD7C0" fill-opacity=".96" stroke="#A6845C" stroke-width="1.6"/>
+            <circle cx="36" cy="36" r="26" stroke="#C7A882" stroke-width="1" stroke-dasharray="2.5 2"/>
+            <text x="36" y="45" text-anchor="middle" font-size="27" font-weight="bold" fill="#7D5A38">囍</text>
+          </svg>
+
+          <div class="bg-[#FAF4EB]/95 border border-[#B89356]/80 rounded-2xl px-4 py-3 shadow-md space-y-1.5 text-[13.5px]">
+            <div class="flex items-center justify-end border-b border-[#B89356]/30 pb-1 mb-0.5">
+              <span class="font-hand-en text-[15px] text-[#8A6834]">Save Our Special Day</span>
+            </div>
+
+            <div class="flex items-start gap-2.5">
+              <span class="text-[#7A1C24] font-bold shrink-0 tracking-wider">日期｜</span>
+              <span id="info-date" class="text-[#3E3227] font-bold"></span>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <span class="text-[#7A1C24] font-bold shrink-0 tracking-wider">時間｜</span>
+              <span id="info-time" class="text-[#3E3227]"></span>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <span class="text-[#7A1C24] font-bold shrink-0 tracking-wider">地點｜</span>
+              <div>
+                <p id="info-venue" class="font-bold text-[#3E3227]"></p>
+                <p id="info-address" class="text-xs text-[#6B5A48] mt-0.5"></p>
+              </div>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <span class="text-[#7A1C24] font-bold shrink-0 tracking-wider">停車｜</span>
+              <div class="text-xs text-[#3E3227] space-y-0.5 leading-relaxed">
+                <p id="parking-name" class="font-bold text-[#3E3227]"></p>
+                <p id="parking-address" class="text-[#6B5A48]"></p>
+                <p id="parking-discount-notice" class="text-red-700 font-bold"></p>
+                <a id="parking-map-link" href="#" target="_blank" rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1 text-[#7A1C24] underline underline-offset-4 hover:text-[#9E2A35] font-bold pt-0.5 transition">
+                  <span>📍 查看停車場 Google Map</span>
+                  <span>↗</span>
+                </a>
+              </div>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <span class="text-[#7A1C24] font-bold shrink-0 tracking-wider">穿搭｜</span>
+              <span id="info-dress" class="text-xs text-[#6B5A48] leading-relaxed"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Google 地圖卡片 -->
+        <div class="relative mt-1 z-20">
+          <div class="w-full rounded-2xl overflow-hidden border border-[#B89356]/85 shadow-md bg-[#FAF4EB] p-1.5">
+            <div class="rounded-xl overflow-hidden border border-[#B89356]/40">
+              <iframe id="google-map-iframe" src="" width="100%" height="145" style="border:0;" allowfullscreen="" loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"></iframe>
+              <a id="google-map-link" href="#" target="_blank" rel="noopener noreferrer"
+                style="background: linear-gradient(160deg, #DFCBB2 0%, #D3BA9B 100%);"
+                class="block w-full py-2 text-center text-xs font-bold tracking-[0.22em] text-[#7A1C24] hover:brightness-95 border-t border-[#B89356]/50 transition">
+                📍 開啟 Google 地圖導航
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== 區塊 6：誠摯邀請 / RSVP ==================== -->
+    <div id="section-rsvp" class="relative w-full min-h-[100dvh] flex flex-col justify-between overflow-hidden pt-1 pb-2">
+      <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+        <img id="rsvp-bg-img" src="" alt="新人幸福合影" loading="eager" decoding="async"
+          class="w-full h-full object-cover object-[66%_52%] opacity-90" />
+        <div class="absolute inset-0"
+          style="background: linear-gradient(180deg, rgba(242, 231, 215, 0.72) 0%, rgba(242, 231, 215, 0.12) 22%, rgba(242, 231, 215, 0.06) 52%, rgba(238, 224, 204, 0.62) 76%, rgba(235, 219, 196, 0.92) 100%);">
+        </div>
+      </div>
+
+      <header class="pt-3 px-6 flex items-center justify-between z-20">
+        <span class="font-en text-xs tracking-[0.25em] text-[#7A1C24] font-semibold title-halo uppercase">RSVP</span>
+      </header>
+
+      <section class="relative flex-1 flex flex-col justify-between pt-0.5 pb-2 text-center z-10">
+        <div class="relative text-center px-5 z-20 mt-0.5 mb-1.5 title-halo">
+          <p class="font-en text-[11px] tracking-[0.28em] text-[#7A1C24] font-semibold uppercase">Sincerely Invite You</p>
+          <h2 class="text-xl font-bold tracking-[0.18em] text-[#2F241B] mt-0.5">誠摯邀請您的蒞臨</h2>
+          <div class="w-12 h-[1.5px] bg-[#7A1C24]/70 mx-auto mt-1"></div>
+        </div>
+
+        <div class="relative flex-1 w-full flex flex-col justify-end px-5 pb-1">
+          <div class="xi-side-big"
+            style="position:absolute; right:-24px; bottom:18px; font-size:165px; line-height:1; font-weight:bold; color:rgba(138,104,52,0.22); z-index:10;"
+            aria-hidden="true">囍</div>
+
+          <div class="relative w-[86%] max-w-[330px] mx-auto z-20">
+            <svg class="xi-badge-tilt absolute -left-2.5 -top-4 w-[44px] h-[44px] opacity-95 z-30"
+              viewBox="0 0 72 72" fill="none">
+              <circle cx="36" cy="36" r="30.5" fill="#EAD7C0" fill-opacity=".98" stroke="#A6845C" stroke-width="1.6"/>
+              <circle cx="36" cy="36" r="26" stroke="#C7A882" stroke-width="1" stroke-dasharray="2.5 2"/>
+              <text x="36" y="45" text-anchor="middle" font-size="27" font-weight="bold" fill="#7D5A38">囍</text>
+            </svg>
+
+            <div class="relative py-3 px-4 bg-[#FAF4EB] border border-[#B89356] rounded-2xl shadow-xl z-20">
+              <div class="flex flex-col items-center mb-1">
+                <span class="font-hand-en text-[16px] text-[#8A6834] leading-none">We Tie The Knot</span>
+                <div class="w-10 h-[1px] bg-[#B89356]/45 mt-1"></div>
+              </div>
+
+              <p class="text-center text-[12.5px] text-[#3E3227] leading-[1.6] tracking-[0.04em]">
+                在這特別的一天，希望能與最重要的您，<br />
+                共同舉杯見證我們的幸福起點。<br />
+                請問您是否願意前來參加我們的婚宴？
+              </p>
+
+              <p id="rsvp-couple-sign" class="mt-1.5 text-center font-hand-en text-[16px] text-[#8A6834] tracking-wider leading-tight"></p>
+            </div>
+          </div>
+
+          <div class="relative mt-2 flex flex-col items-center justify-center gap-1.5 z-20">
+            <div id="rsvp-warning-box"
+              class="hidden w-[92%] max-w-[360px] mb-0.5 px-3 py-2 rounded-xl bg-[#FAF4EB] border border-[#7A1C24]/55 text-[#7A1C24] text-[11px] font-bold shadow-md animate-bounce space-y-1 text-center">
+            </div>
+
+            <button type="button" id="btn-yes" onclick="handleYesClick()"
+              style="transform: scale(1); transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);"
+              class="px-8 py-2 rounded-full bg-[#7A1C24] text-[#FAF7F2] font-bold text-sm tracking-[0.2em] shadow-lg hover:bg-[#9E2A35] cursor-pointer">
+              是，我一定出席！
+            </button>
+
+            <button type="button" id="btn-no" onclick="handleNoClick()"
+              class="px-5 py-1 rounded-full bg-[#FAF4EB] border border-[#8A6834]/55 text-[#6B5A48] text-[11.5px] tracking-[0.18em] hover:bg-white transition shadow-sm cursor-pointer">
+              否，再考慮看看
+            </button>
+          </div>
+        </div>
+
+        <div class="relative mt-1.5 mb-0.5 px-5 flex items-center justify-center gap-3 z-30">
+          <button type="button" onclick="scrollToSection('section-couple')"
+            class="px-5 py-1.5 rounded-full border border-[#B89356]/85 text-[#5C4938] text-xs tracking-[0.18em] bg-[#FAF4EB] hover:bg-white transition shadow-sm cursor-pointer">
+            ↑ 回到頂部重溫
+          </button>
+        </div>
+      </section>
+
+      <footer class="py-1 text-center z-20 title-halo">
+        <span class="font-en text-[11px] font-semibold tracking-[0.3em] text-[#7A1C24]">FOREVER &amp; ALWAYS</span>
+      </footer>
+    </div>
+
+    <!-- 出席確認彈窗 -->
     <div id="rsvp-greeting-modal" onclick="closeRsvpGreeting()"
       class="fixed inset-0 z-50 bg-black/65 items-center justify-center p-5 cursor-pointer">
       <div onclick="event.stopPropagation()"
@@ -576,17 +977,18 @@
           期待與您在婚宴現場相聚分享喜悅
         </p>
         <button type="button" onclick="closeRsvpGreeting()"
-          class="mt-5 w-full py-2.5 rounded-full bg-[#7A1C24] text-[#F3E8D8] text-sm tracking-[0.2em] shadow hover:bg-[#9E2A35] transition">
+          class="mt-5 w-full py-2.5 rounded-full bg-[#7A1C24] text-[#F3E8D8] text-sm tracking-[0.2em] shadow hover:bg-[#9E2A35] transition cursor-pointer">
           知道了
         </button>
       </div>
     </div>
 
+    <!-- 照片放大燈箱 -->
     <div id="photo-lightbox" onclick="closePhotoLightbox()"
       class="fixed inset-0 z-50 bg-black/80 flex-col items-center justify-center p-4 cursor-zoom-out">
       <div onclick="event.stopPropagation()" class="relative max-w-[400px] w-full flex flex-col items-center cursor-default">
         <button type="button" onclick="closePhotoLightbox()"
-          class="self-end mb-2 px-3 py-1 rounded-full bg-[#F3E8D8] text-[#7A1C24] text-xs font-bold shadow-md hover:bg-[#EADCC8] transition">
+          class="self-end mb-2 px-3 py-1 rounded-full bg-[#F3E8D8] text-[#7A1C24] text-xs font-bold shadow-md hover:bg-[#EADCC8] transition cursor-pointer">
           ✕ 關閉放大
         </button>
         <div class="w-full max-h-[75vh] p-2 bg-[#F3E8D8] border border-[#C5A059] rounded-xl shadow-2xl overflow-hidden flex items-center justify-center">
@@ -598,26 +1000,20 @@
   </main>
 
   <script>
-    let currentSlide = 0;
-    const totalSlides = 6;
-    let isAutoPlaying = false;
-    let wasAutoPlayingBeforeLightbox = false;
-    let isPausedForLightbox = false;
-    let isSwitchingSlide = false;
-    let progressTimer = null;
-    let progressValue = 0;
-    const SLIDE_DURATION = 10000;
-    const EXTENDED_DURATION = 13000;
+    let isAutoScrolling = false;
+    let wasScrollingBeforeLightbox = false;
+    let autoScrollTimer = null;
+    let scrollAccumulator = 0;
+    const SCROLL_PX_PER_SEC = 20; // 放慢自動下滑速度（約每秒 20px）
     let isMusicPlaying = false;
+    let noClickCount = 0;
 
-    const PAGE_ROUTES = [
-      "index.html",
-      "page2.html",
-      "page3.html",
-      "page4.html",
-      "page5.html",
-      "page6.html"
+    const MONTH_NAMES = [
+      "一月 · JANUARY", "二月 · FEBRUARY", "三月 · MARCH", "四月 · APRIL",
+      "五月 · MAY", "六月 · JUNE", "七月 · JULY", "八月 · AUGUST",
+      "九月 · SEPTEMBER", "十月 · OCTOBER", "十一月 · NOVEMBER", "十二月 · DECEMBER"
     ];
+    const WEEK_NAMES = ["日", "一", "二", "三", "四", "五", "六"];
 
     function formatReadableHandName(name) {
       if (!name) return "";
@@ -629,71 +1025,144 @@
     function applyMusicSpin(spinning) {
       const icon = document.getElementById("music-icon");
       if (!icon) return;
-      if (spinning) {
-        icon.classList.add("music-spinning");
-      } else {
-        icon.classList.remove("music-spinning");
+      if (spinning) icon.classList.add("music-spinning");
+      else icon.classList.remove("music-spinning");
+    }
+
+    function updateReadingProgress() {
+      const stage = document.getElementById("touch-stage");
+      const line = document.getElementById("reading-progress-line");
+      if (!stage || !line) return;
+      const maxScroll = Math.max(1, stage.scrollHeight - stage.clientHeight);
+      const pct = Math.min(100, Math.max(0, (stage.scrollTop / maxScroll) * 100));
+      line.style.width = `${pct}%`;
+    }
+
+    function scrollToSection(sectionId) {
+      const stage = document.getElementById("touch-stage");
+      const target = document.getElementById(sectionId);
+      if (!stage || !target) return;
+      stopAutoScroll();
+      stage.scrollTo({
+        top: target.offsetTop - 4,
+        behavior: "smooth"
+      });
+    }
+
+    function renderStoriesFromConfig(cfg) {
+      const container = document.getElementById("p2-stories-list");
+      if (!container || !Array.isArray(cfg.stories) || cfg.stories.length === 0) return;
+
+      container.innerHTML = "";
+      cfg.stories.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "flex items-start gap-2.5";
+
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("class", "w-4 h-4 mt-1 shrink-0 text-[#7A1C24]");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("fill", "none");
+        svg.innerHTML = '<path d="M2.5 18.5L9.5 7.5L14.5 15L17.5 10.5L21.5 18.5H2.5Z" fill="#C98A84" fill-opacity=".35" stroke="currentColor" stroke-width="1.6"/>';
+
+        const textCol = document.createElement("div");
+        textCol.className = "flex-1 min-w-0";
+
+        const yearEl = document.createElement("p");
+        yearEl.className = "text-[11.5px] font-bold tracking-[0.14em] text-[#7A1C24] leading-tight";
+        yearEl.textContent = item.year || "";
+
+        const titleEl = document.createElement("p");
+        titleEl.className = "text-[13.5px] font-bold text-[#33271D] tracking-[0.04em] leading-snug mt-0.5";
+        titleEl.textContent = item.title || "";
+
+        const descEl = document.createElement("p");
+        descEl.className = "text-[12px] text-[#4F3F31] leading-[1.55] mt-0.5";
+        descEl.style.textAlign = "justify";
+        descEl.style.textJustify = "inter-ideograph";
+        descEl.textContent = item.desc || "";
+
+        textCol.appendChild(yearEl);
+        textCol.appendChild(titleEl);
+        textCol.appendChild(descEl);
+        row.appendChild(svg);
+        row.appendChild(textCol);
+        container.appendChild(row);
+      });
+    }
+
+    function bindPhoto(imgEl, primaryUrl, fallbackUrl = "") {
+      if (!imgEl) return;
+      const src = (primaryUrl && primaryUrl.trim()) || fallbackUrl;
+      if (!src) return;
+      imgEl.onerror = () => {
+        if (fallbackUrl && imgEl.src !== fallbackUrl && !imgEl.dataset.retried) {
+          imgEl.dataset.retried = "1";
+          imgEl.src = fallbackUrl;
+        }
+      };
+      imgEl.onload = () => {
+        if (typeof imgEl.decode === "function") {
+          imgEl.decode().catch(() => {});
+        }
+      };
+      imgEl.src = src;
+    }
+
+    function renderCalendar(year, monthIndex, highlightDay) {
+      document.getElementById("cal-year").textContent = year;
+      document.getElementById("cal-month-title").textContent = MONTH_NAMES[monthIndex];
+      const weekdayChar = WEEK_NAMES[new Date(year, monthIndex, highlightDay).getDay()];
+      document.getElementById("cal-date-badge").textContent = `${monthIndex + 1}月${highlightDay}日(${weekdayChar}) 囍`;
+
+      const firstDayWeek = new Date(year, monthIndex, 1).getDay();
+      const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+      const grid = document.getElementById("calendar-grid");
+      grid.innerHTML = "";
+
+      for (let i = 0; i < firstDayWeek; i++) {
+        grid.innerHTML += `<div></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        if (d === highlightDay) {
+          grid.innerHTML += `
+            <div class="relative flex items-center justify-center h-6">
+              <svg class="wedding-day-heart absolute w-7 h-7 pointer-events-none" viewBox="0 0 32 32" fill="none">
+                <path d="M16 28.5C16 28.5 3.5 20.4 3.5 11.4C3.5 7.6 6.4 4.8 10 4.8C12.4 4.8 14.6 6.1 16 8.2C17.4 6.1 19.6 4.8 22 4.8C25.6 4.8 28.5 7.6 28.5 11.4C28.5 20.4 16 28.5 16 28.5Z"
+                  fill="#B91C1C" fill-opacity="0.1" stroke="#B91C1C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span class="relative z-10 text-[11px] font-bold text-[#991B1B] leading-none pt-0.5">${d}</span>
+            </div>`;
+        } else {
+          grid.innerHTML += `
+            <div class="flex items-center justify-center h-6 rounded-full text-[#3E3227]/85">
+              ${d}
+            </div>`;
+        }
       }
     }
 
-    function getSavedSlideIndex() {
-      const hashMatch = (window.location.hash || "").match(/^#page([1-6])$/);
-      if (hashMatch) {
-        return parseInt(hashMatch[1], 10) - 1;
+    function startCountdown(targetDate) {
+      function update() {
+        const now = new Date();
+        const diff = Math.max(0, targetDate - now);
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const mins = Math.floor((diff / 1000 / 60) % 60);
+        const secs = Math.floor((diff / 1000) % 60);
+
+        document.getElementById("cd-days").textContent = String(days).padStart(2, "0");
+        document.getElementById("cd-hours").textContent = String(hours).padStart(2, "0");
+        document.getElementById("cd-mins").textContent = String(mins).padStart(2, "0");
+        document.getElementById("cd-secs").textContent = String(secs).padStart(2, "0");
       }
-      const saved = parseInt(sessionStorage.getItem("wedding_current_slide") || "0", 10);
-      if (!isNaN(saved) && saved >= 0 && saved < totalSlides) {
-        return saved;
-      }
-      return 0;
-    }
-
-    // 延遲啟動＋依頁次（優先第 2 頁與第 4 頁）間隔預載，並具備失敗重試與備援暖快取
-    function preloadWeddingPhotos(cfg) {
-      if (!cfg || typeof window.Image === "undefined") return;
-
-      const galleryUrls = Array.isArray(cfg.galleryPhotos)
-        ? cfg.galleryPhotos.map((item) => item && item.url)
-        : [];
-
-      const orderedUrls = [
-        cfg.storyPhoto1,
-        cfg.storyPhoto2,
-        cfg.calendarPhoto,
-        ...galleryUrls,
-        cfg.rsvpPhoto,
-        cfg.coverPhoto
-      ].filter((src) => typeof src === "string" && src.trim() !== "");
-
-      const uniqueUrls = [...new Set(orderedUrls)];
-      const fallbackSrc = cfg.coverPhoto || uniqueUrls[0] || "";
-
-      setTimeout(() => {
-        uniqueUrls.forEach((src, index) => {
-          setTimeout(() => {
-            const img = new Image();
-            img.decoding = "async";
-            img.loading = "eager";
-            let retried = false;
-
-            img.onerror = () => {
-              if (!retried) {
-                retried = true;
-                const sep = src.includes("?") ? "&" : "?";
-                img.src = `${src}${sep}retry=1`;
-              } else if (fallbackSrc && img.src !== fallbackSrc) {
-                img.src = fallbackSrc;
-              }
-            };
-
-            img.src = src;
-          }, index * 220);
-        });
-      }, 1200);
+      update();
+      setInterval(update, 1000);
     }
 
     window.addEventListener("DOMContentLoaded", () => {
       const cfg = typeof WEDDING_CONFIG !== "undefined" ? WEDDING_CONFIG : {};
+      const fallbackImg = cfg.coverPhoto || cfg.storyPhoto1 || cfg.storyPhoto2 || "";
 
       const sealEl = document.getElementById("wax-seal-char");
       if (sealEl && cfg.scrollSealText) sealEl.textContent = cfg.scrollSealText;
@@ -705,60 +1174,138 @@
         document.getElementById("env-card-date").textContent = cfg.weddingDateDisplay;
       }
 
-      if (cfg.groomName) document.getElementById("p1-groom-name").textContent = cfg.groomName;
-      if (cfg.brideName) document.getElementById("p1-bride-name").textContent = cfg.brideName;
+      document.getElementById("p1-groom-name").textContent = gName;
+      document.getElementById("p1-bride-name").textContent = bName;
       if (cfg.groomEnName) document.getElementById("p1-groom-en").textContent = formatReadableHandName(cfg.groomEnName);
       if (cfg.brideEnName) document.getElementById("p1-bride-en").textContent = formatReadableHandName(cfg.brideEnName);
+      if (cfg.groomEnName && cfg.brideEnName) {
+        document.getElementById("rsvp-couple-sign").textContent = `${cfg.groomEnName} & ${cfg.brideEnName}`;
+      }
 
-      const fallbackImg = cfg.coverPhoto || cfg.storyPhoto1 || "";
-      const groomImg = document.getElementById("p1-groom-photo");
-      const brideImg = document.getElementById("p1-bride-photo");
+      bindPhoto(document.getElementById("p1-groom-photo"), cfg.groomPhoto, fallbackImg);
+      bindPhoto(document.getElementById("p1-bride-photo"), cfg.bridePhoto, cfg.storyPhoto2 || fallbackImg);
+      bindPhoto(document.getElementById("p2-photo1"), cfg.storyPhoto1, fallbackImg);
+      bindPhoto(document.getElementById("p2-photo2"), cfg.storyPhoto2, fallbackImg);
+      bindPhoto(document.getElementById("p4-photo"), cfg.calendarPhoto, cfg.storyPhoto2 || fallbackImg);
+      bindPhoto(document.getElementById("rsvp-bg-img"), cfg.rsvpPhoto, fallbackImg);
 
-      groomImg.onerror = () => {
-        if (fallbackImg && groomImg.src !== fallbackImg) groomImg.src = fallbackImg;
-      };
-      brideImg.onerror = () => {
-        if (fallbackImg && brideImg.src !== fallbackImg) brideImg.src = fallbackImg;
-      };
+      if (cfg.calendarCaption) {
+        document.getElementById("p4-photo-cap").textContent = cfg.calendarCaption;
+      }
 
-      groomImg.src = cfg.groomPhoto || fallbackImg;
-      brideImg.src = cfg.bridePhoto || cfg.storyPhoto2 || fallbackImg;
+      const defaultCaptions = ["靠岸有我", "目光之最", "並肩所愛", "餘生與你"];
+      const galleryList = Array.isArray(cfg.galleryPhotos) ? cfg.galleryPhotos : [];
+      for (let i = 0; i < 4; i++) {
+        const item = galleryList[i] || {};
+        bindPhoto(document.getElementById(`p3-photo${i + 1}`), item.url, fallbackImg);
+        const capEl = document.getElementById(`p3-cap${i + 1}`);
+        if (capEl) capEl.textContent = item.caption || defaultCaptions[i];
+      }
+      if (cfg.galleryQuote) {
+        document.getElementById("p3-quote").textContent = cfg.galleryQuote;
+      }
+
+      renderStoriesFromConfig(cfg);
+
+      const dateStr = cfg.weddingDateDisplay || (cfg.banquetInfo && cfg.banquetInfo.dateFull) || "2027.01.30";
+      const nums = dateStr.match(/\d+/g);
+      const targetYear = nums && nums[0] ? parseInt(nums[0], 10) : 2027;
+      const targetMonth = nums && nums[1] ? parseInt(nums[1], 10) - 1 : 0;
+      const targetDay = nums && nums[2] ? parseInt(nums[2], 10) : 30;
+      const timeParts = (cfg.weddingTime24h || "12:00").split(":").map(Number);
+      const targetHour = !isNaN(timeParts[0]) ? timeParts[0] : 12;
+      const targetMin = !isNaN(timeParts[1]) ? timeParts[1] : 0;
+
+      renderCalendar(targetYear, targetMonth, targetDay);
+      startCountdown(new Date(targetYear, targetMonth, targetDay, targetHour, targetMin, 0));
+
+      if (cfg.banquetInfo) {
+        const info = cfg.banquetInfo;
+        document.getElementById("info-date").textContent = info.dateFull || "";
+        document.getElementById("info-time").textContent = info.timeDetail || "";
+        document.getElementById("info-venue").textContent = info.venueName || "";
+        document.getElementById("info-address").textContent = info.address || "";
+        document.getElementById("info-dress").textContent = info.dressCode || "";
+        document.getElementById("google-map-iframe").src = info.mapEmbedUrl || "";
+        document.getElementById("google-map-link").href = info.mapDirectUrl || "#";
+
+        if (info.parkingName) document.getElementById("parking-name").textContent = info.parkingName;
+        if (info.parkingAddress) document.getElementById("parking-address").textContent = info.parkingAddress;
+        if (info.parkingDiscount) document.getElementById("parking-discount-notice").textContent = `※ ${info.parkingDiscount}`;
+        if (info.parkingMapUrl) document.getElementById("parking-map-link").href = info.parkingMapUrl;
+      }
 
       const audio = document.getElementById("bgm-audio");
       if (cfg.BGM_URL) audio.src = cfg.BGM_URL;
 
-      const initialIndex = getSavedSlideIndex();
       const stage = document.getElementById("touch-stage");
-      const env = document.getElementById("envelope-overlay");
-
-      if (initialIndex > 0) {
-        if (env) {
-          env.style.transition = "none";
-          env.classList.add("opened");
-          env.style.display = "none";
-        }
-        if (stage) stage.style.overflowY = "auto";
-        currentSlide = 0;
-        goToSlide(initialIndex, true);
-      } else {
-        if (stage) stage.style.overflowY = "hidden";
-        updateProgressBars(0);
-        if (sessionStorage.getItem("wedding_autoplay") === "true") {
-          startAutoPlay();
-        } else {
-          updateAutoPlayUI();
-        }
+      if (stage) {
+        stage.addEventListener("scroll", updateReadingProgress, { passive: true });
+        stage.addEventListener("touchstart", () => {
+          if (isAutoScrolling) stopAutoScroll();
+        }, { passive: true });
+        stage.addEventListener("wheel", () => {
+          if (isAutoScrolling) stopAutoScroll();
+        }, { passive: true });
       }
 
-      preloadWeddingPhotos(cfg);
+      updateAutoScrollUI();
+      updateReadingProgress();
     });
+
+    function startAutoScroll() {
+      const stage = document.getElementById("touch-stage");
+      if (!stage) return;
+      stopAutoScroll();
+      isAutoScrolling = true;
+      scrollAccumulator = 0;
+      updateAutoScrollUI();
+
+      const tickMs = 40;
+      const pxPerTick = (SCROLL_PX_PER_SEC * tickMs) / 1000;
+
+      autoScrollTimer = setInterval(() => {
+        if (!isAutoScrolling) return;
+        const maxScroll = stage.scrollHeight - stage.clientHeight;
+        if (stage.scrollTop >= maxScroll - 2) {
+          stopAutoScroll();
+          return;
+        }
+        scrollAccumulator += pxPerTick;
+        if (scrollAccumulator >= 1) {
+          const step = Math.floor(scrollAccumulator);
+          stage.scrollTop += step;
+          scrollAccumulator -= step;
+        }
+        updateReadingProgress();
+      }, tickMs);
+    }
+
+    function stopAutoScroll() {
+      isAutoScrolling = false;
+      clearInterval(autoScrollTimer);
+      autoScrollTimer = null;
+      updateAutoScrollUI();
+    }
+
+    function toggleAutoScroll() {
+      if (isAutoScrolling) stopAutoScroll();
+      else startAutoScroll();
+    }
+
+    function updateAutoScrollUI() {
+      const icon = document.getElementById("autoplay-icon");
+      const label = document.getElementById("autoplay-label");
+      if (icon) icon.textContent = isAutoScrolling ? "⏸" : "▶";
+      if (label) label.textContent = isAutoScrolling ? "自動下滑中" : "自動下滑";
+    }
 
     function playMusicFromOffset(customOffset) {
       const audio = document.getElementById("bgm-audio");
       const cfg = typeof WEDDING_CONFIG !== "undefined" ? WEDDING_CONFIG : {};
       const startSec = typeof customOffset === "number"
         ? customOffset
-        : (typeof cfg.BGM_START_TIME === "number" ? cfg.BGM_START_TIME : 4);
+        : (typeof cfg.BGM_START_TIME === "number" ? cfg.BGM_START_TIME : 1);
 
       if (!audio) return;
       if (!audio.src && cfg.BGM_URL) audio.src = cfg.BGM_URL;
@@ -766,9 +1313,7 @@
 
       const seekToStart = () => {
         try {
-          if (audio.duration && startSec < audio.duration && audio.currentTime < startSec) {
-            audio.currentTime = startSec;
-          } else if (!audio.duration && audio.currentTime < startSec) {
+          if (audio.currentTime < startSec) {
             audio.currentTime = startSec;
           }
         } catch (e) {}
@@ -776,17 +1321,24 @@
 
       audio.play().then(() => {
         isMusicPlaying = true;
-        sessionStorage.setItem("wedding_music", "true");
-        sessionStorage.setItem("wedding_music_started", "true");
         applyMusicSpin(true);
-        if (audio.readyState >= 1) {
-          seekToStart();
-        } else {
-          audio.addEventListener("loadedmetadata", seekToStart, { once: true });
-        }
+        if (audio.readyState >= 1) seekToStart();
+        else audio.addEventListener("loadedmetadata", seekToStart, { once: true });
       }).catch(() => {
         applyMusicSpin(false);
       });
+    }
+
+    function toggleMusic() {
+      const audio = document.getElementById("bgm-audio");
+      if (!audio) return;
+      if (!audio.paused && isMusicPlaying) {
+        audio.pause();
+        isMusicPlaying = false;
+        applyMusicSpin(false);
+      } else {
+        playMusicFromOffset(audio.currentTime || 0);
+      }
     }
 
     function openEnvelope() {
@@ -801,9 +1353,7 @@
 
       setTimeout(() => {
         env.style.display = "none";
-        const stage = document.getElementById("touch-stage");
-        if (stage) stage.style.overflowY = "auto";
-        startAutoPlay();
+        startAutoScroll();
       }, 3100);
     }
 
@@ -812,14 +1362,8 @@
       const stage = document.getElementById("touch-stage");
       const audio = document.getElementById("bgm-audio");
       if (!env) return;
-      wasAutoPlayingBeforeLightbox = false;
-      isPausedForLightbox = false;
-      goToSlide(0, true);
-      pauseAutoPlay();
-      if (stage) {
-        stage.scrollTop = 0;
-        stage.style.overflowY = "hidden";
-      }
+      stopAutoScroll();
+      if (stage) stage.scrollTop = 0;
       if (audio) {
         audio.pause();
         isMusicPlaying = false;
@@ -829,87 +1373,64 @@
       env.style.transition = "";
       env.classList.remove("opened");
       void env.offsetWidth;
+      updateReadingProgress();
     }
 
-    function openInvitation() {
-      const env = document.getElementById("envelope-overlay");
-      if (env) env.style.display = "none";
-      if (!isMusicPlaying) {
-        playMusicFromOffset();
-      }
-      goToSlide(1, true);
-    }
+    function handleNoClick() {
+      stopAutoScroll();
+      noClickCount++;
+      const btnYes = document.getElementById("btn-yes");
+      const btnNo = document.getElementById("btn-no");
+      const warningBox = document.getElementById("rsvp-warning-box");
 
-    function goToSlide(index, manual = false) {
-      if (index < 0 || index >= totalSlides || isSwitchingSlide) return;
-      isSwitchingSlide = true;
-      wasAutoPlayingBeforeLightbox = false;
-      isPausedForLightbox = false;
-      clearInterval(progressTimer);
+      const warningSteps = [
+        [
+          "⚠️ 警訊：確定不來嗎？",
+          "請再思考清楚喔，現場有超好吃的喜宴佳餚！"
+        ],
+        [
+          "⚠️ 警訊：真的不再考慮一下嗎？這是第二次詢問了喔！！"
+        ],
+        [
+          "⚠️ 最後警訊：已經幫您把「是」放到最大了，",
+          "再按一次「否」就會執行重新循環思考！",
+          "如果真的無法參與，請連絡新郎或新娘給予祝福"
+        ],
+        [
+          "🔄 已為您重新開啟選擇機會，請傾聽內心最真實的聲音（選「是」就對了）！"
+        ]
+      ];
 
-      currentSlide = index;
-      sessionStorage.setItem("wedding_current_slide", String(index));
-      try {
-        history.replaceState(null, "", `#page${index + 1}`);
-      } catch (e) {
-        window.location.hash = `page${index + 1}`;
-      }
+      warningBox.classList.remove("hidden");
+      warningBox.innerHTML = "";
 
-      progressValue = 0;
-      updateProgressBars(index === totalSlides - 1 ? 100 : 0);
+      const currentLines = warningSteps[(noClickCount - 1) % warningSteps.length];
+      currentLines.forEach((lineText) => {
+        const lineP = document.createElement("p");
+        lineP.className = "leading-[1.45] tracking-[0.03em] text-center";
+        lineP.textContent = lineText;
+        warningBox.appendChild(lineP);
+      });
 
-      const page1 = document.getElementById("page1-container");
-      const subFrame = document.getElementById("subpage-frame");
-      const stage = document.getElementById("touch-stage");
-
-      if (index === 0) {
-        subFrame.style.display = "none";
-        subFrame.classList.add("hidden");
-        subFrame.src = "about:blank";
-        page1.style.display = "flex";
-        page1.classList.remove("hidden");
-        if (stage) stage.scrollTop = 0;
-        isSwitchingSlide = false;
+      if (noClickCount <= 3) {
+        const scaleVal = 1 + noClickCount * 0.14;
+        btnYes.style.transform = `scale(${scaleVal})`;
+        btnYes.style.marginTop = `${noClickCount * 4}px`;
+        btnYes.style.marginBottom = `${noClickCount * 4}px`;
+        if (noClickCount === 3) {
+          btnNo.textContent = "否（再循環思考一次）";
+        }
       } else {
-        page1.style.display = "none";
-        page1.classList.add("hidden");
-        subFrame.classList.remove("hidden");
-        subFrame.style.display = "block";
-        subFrame.src = "about:blank";
-        requestAnimationFrame(() => {
-          subFrame.src = `${PAGE_ROUTES[index]}?embedded=1`;
-          if (stage) stage.scrollTop = 0;
-          isSwitchingSlide = false;
-        });
-      }
-
-      if (index === totalSlides - 1) {
-        pauseAutoPlay();
-        updateProgressBars(100);
-      } else {
-        startAutoPlay();
+        noClickCount = 0;
+        btnYes.style.transform = "scale(1)";
+        btnYes.style.marginTop = "0px";
+        btnYes.style.marginBottom = "0px";
+        btnNo.textContent = "否，再考慮看看";
       }
     }
 
-    function nextSlide(manual = false) {
-      if (currentSlide < totalSlides - 1) {
-        goToSlide(currentSlide + 1, manual);
-      } else {
-        pauseAutoPlay();
-        updateProgressBars(100);
-      }
-    }
-
-    function prevSlide(manual = false) {
-      if (currentSlide > 0) {
-        goToSlide(currentSlide - 1, manual);
-      }
-    }
-
-    function showRsvpGreeting() {
-      wasAutoPlayingBeforeLightbox = false;
-      isPausedForLightbox = false;
-      pauseAutoPlay();
+    function handleYesClick() {
+      stopAutoScroll();
       const modal = document.getElementById("rsvp-greeting-modal");
       if (modal) {
         modal.style.display = "flex";
@@ -927,110 +1448,10 @@
       }
     }
 
-    function runProgressInterval() {
-      clearInterval(progressTimer);
-      const activeDuration = (currentSlide === 1 || currentSlide === 2) ? EXTENDED_DURATION : SLIDE_DURATION;
-      updateProgressBars(Math.min((progressValue / activeDuration) * 100, 100));
-
-      progressTimer = setInterval(() => {
-        if (!isAutoPlaying) return;
-        progressValue += 50;
-        const pct = Math.min((progressValue / activeDuration) * 100, 100);
-        updateProgressBars(pct);
-
-        if (progressValue >= activeDuration) {
-          progressValue = 0;
-          clearInterval(progressTimer);
-          nextSlide(false);
-        }
-      }, 50);
-    }
-
-    function startAutoPlay() {
-      if (currentSlide >= totalSlides - 1) return;
-      isAutoPlaying = true;
-      sessionStorage.setItem("wedding_autoplay", "true");
-      updateAutoPlayUI();
-      progressValue = 0;
-      runProgressInterval();
-    }
-
-    function resumeAutoPlay() {
-      if (currentSlide >= totalSlides - 1) return;
-      isAutoPlaying = true;
-      sessionStorage.setItem("wedding_autoplay", "true");
-      updateAutoPlayUI();
-      runProgressInterval();
-    }
-
-    function pauseAutoPlay() {
-      isAutoPlaying = false;
-      sessionStorage.setItem("wedding_autoplay", "false");
-      clearInterval(progressTimer);
-      updateAutoPlayUI();
-    }
-
-    function toggleAutoPlay() {
-      if (isAutoPlaying) pauseAutoPlay();
-      else startAutoPlay();
-    }
-
-    function updateAutoPlayUI() {
-      document.getElementById("autoplay-icon").textContent = isAutoPlaying ? "⏸" : "▶";
-      document.getElementById("autoplay-label").textContent = isAutoPlaying ? "自動播放中" : "手動模式";
-    }
-
-    function updateProgressBars(currentPct) {
-      const fills = document.querySelectorAll(".progress-fill");
-      fills.forEach((bar, idx) => {
-        if (idx < currentSlide) bar.style.width = "100%";
-        else if (idx === currentSlide) bar.style.width = `${currentPct}%`;
-        else bar.style.width = "0%";
-      });
-    }
-
-    function playMusic() {
-      const audio = document.getElementById("bgm-audio");
-      if (!audio) return;
-      const cfg = typeof WEDDING_CONFIG !== "undefined" ? WEDDING_CONFIG : {};
-      if (!audio.src && cfg.BGM_URL) audio.src = cfg.BGM_URL;
-      if (!audio.src) return;
-
-      const startSec = typeof cfg.BGM_START_TIME === "number" ? cfg.BGM_START_TIME : 4;
-      if (sessionStorage.getItem("wedding_music_started") !== "true") {
-        playMusicFromOffset(startSec);
-        return;
-      }
-
-      audio.play().then(() => {
-        isMusicPlaying = true;
-        sessionStorage.setItem("wedding_music", "true");
-        applyMusicSpin(true);
-      }).catch(() => {
-        applyMusicSpin(false);
-      });
-    }
-
-    function toggleMusic() {
-      const audio = document.getElementById("bgm-audio");
-      if (!audio) return;
-      if (!audio.paused && isMusicPlaying) {
-        audio.pause();
-        isMusicPlaying = false;
-        sessionStorage.setItem("wedding_music", "false");
-        applyMusicSpin(false);
-      } else {
-        playMusic();
-      }
-    }
-
     function openPhotoLightbox(url, caption = "") {
       if (!url) return;
-      wasAutoPlayingBeforeLightbox = isAutoPlaying;
-      isPausedForLightbox = isAutoPlaying;
-      clearInterval(progressTimer);
-      isAutoPlaying = false;
-      updateAutoPlayUI();
+      wasScrollingBeforeLightbox = isAutoScrolling;
+      stopAutoScroll();
 
       const lb = document.getElementById("photo-lightbox");
       const img = document.getElementById("lightbox-img");
@@ -1051,27 +1472,11 @@
           if (!lb.classList.contains("show")) lb.style.display = "none";
         }, 250);
       }
-      const shouldResume = wasAutoPlayingBeforeLightbox || isPausedForLightbox;
-      wasAutoPlayingBeforeLightbox = false;
-      isPausedForLightbox = false;
-      if (shouldResume && currentSlide < totalSlides - 1) {
-        resumeAutoPlay();
+      if (wasScrollingBeforeLightbox) {
+        wasScrollingBeforeLightbox = false;
+        startAutoScroll();
       }
     }
-
-    window.addEventListener("message", (event) => {
-      const data = event && event.data;
-      if (!data || typeof data !== "object") return;
-      if (data.type === "OPEN_LIGHTBOX") {
-        openPhotoLightbox(data.url, data.caption || "");
-      } else if (data.type === "RSVP_YES") {
-        showRsvpGreeting();
-      } else if (data.type === "NAVIGATE") {
-        if (data.action === "next") nextSlide(true);
-        else if (data.action === "prev") prevSlide(true);
-        else if (data.action === "goto" && typeof data.index === "number") goToSlide(data.index, true);
-      }
-    });
 
     function spawnPetals(count) {
       const palette = [
