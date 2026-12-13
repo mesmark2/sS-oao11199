@@ -327,7 +327,6 @@
       0%, 100% { transform: translateY(0) scale(0.99); }
       50% { transform: translateY(-3px) scale(1.015); }
     }
-    /* 最上層花瓣塗層 */
     .floating-petal {
       pointer-events: none;
       z-index: 35;
@@ -351,7 +350,7 @@
     #photo-lightbox, #rsvp-greeting-modal {
       display: none;
       opacity: 0;
-      transition: opacity 0.2s ease;
+      transition: opacity 0.18s ease;
       touch-action: manipulation;
     }
     #photo-lightbox.show, #rsvp-greeting-modal.show {
@@ -360,7 +359,7 @@
     }
     #photo-lightbox img {
       transform: scale(0.92);
-      transition: transform 0.22s ease;
+      transition: transform 0.2s ease;
     }
     #photo-lightbox.show img {
       transform: scale(1);
@@ -1108,7 +1107,8 @@
     let isAutoScrolling = false;
     let resumeAutoScrollAfterLightbox = false;
     let ignoreManualScrollUntil = 0;
-    let autoScrollTimer = null;
+    let autoScrollRafId = null;
+    let lastScrollFrameTime = 0;
     let scrollAccumulator = 0;
     // 歌曲總長 3 分 12 秒 = 192 秒
     const AUTO_SCROLL_TOTAL_SECONDS = 192;
@@ -1369,45 +1369,56 @@
       return maxScroll / AUTO_SCROLL_TOTAL_SECONDS;
     }
 
+    function stepAutoScrollFrame(now) {
+      if (!isAutoScrolling) return;
+      const stage = document.getElementById("touch-stage");
+      if (!stage) return;
+
+      if (!lastScrollFrameTime) lastScrollFrameTime = now;
+      const elapsedSec = Math.min(0.25, Math.max(0, (now - lastScrollFrameTime) / 1000));
+      lastScrollFrameTime = now;
+
+      const maxScroll = Math.max(0, stage.scrollHeight - stage.clientHeight);
+      if (maxScroll <= 0 || stage.scrollTop >= maxScroll - 1) {
+        stage.scrollTop = maxScroll;
+        updateReadingProgress();
+        stopAutoScroll();
+        return;
+      }
+
+      const pxPerSec = getUniformScrollPerSec(stage);
+      scrollAccumulator += pxPerSec * elapsedSec;
+      if (scrollAccumulator >= 1) {
+        const step = Math.floor(scrollAccumulator);
+        stage.scrollTop = Math.min(maxScroll, stage.scrollTop + step);
+        scrollAccumulator -= step;
+      }
+
+      updateReadingProgress();
+      autoScrollRafId = requestAnimationFrame(stepAutoScrollFrame);
+    }
+
     function startAutoScroll() {
       const stage = document.getElementById("touch-stage");
       if (!stage) return;
-      if (autoScrollTimer) {
-        clearInterval(autoScrollTimer);
-        autoScrollTimer = null;
+      if (autoScrollRafId) {
+        cancelAnimationFrame(autoScrollRafId);
+        autoScrollRafId = null;
       }
       isAutoScrolling = true;
+      lastScrollFrameTime = performance.now();
       scrollAccumulator = 0;
       updateAutoScrollUI();
-
-      const tickMs = 40;
-
-      autoScrollTimer = setInterval(() => {
-        if (!isAutoScrolling) return;
-        const maxScroll = stage.scrollHeight - stage.clientHeight;
-        if (stage.scrollTop >= maxScroll - 1) {
-          stage.scrollTop = maxScroll;
-          updateReadingProgress();
-          stopAutoScroll();
-          return;
-        }
-        const pxPerSec = getUniformScrollPerSec(stage);
-        scrollAccumulator += (pxPerSec * tickMs) / 1000;
-        if (scrollAccumulator >= 1) {
-          const step = Math.floor(scrollAccumulator);
-          stage.scrollTop = Math.min(maxScroll, stage.scrollTop + step);
-          scrollAccumulator -= step;
-        }
-        updateReadingProgress();
-      }, tickMs);
+      autoScrollRafId = requestAnimationFrame(stepAutoScrollFrame);
     }
 
     function stopAutoScroll() {
       isAutoScrolling = false;
-      if (autoScrollTimer) {
-        clearInterval(autoScrollTimer);
-        autoScrollTimer = null;
+      if (autoScrollRafId) {
+        cancelAnimationFrame(autoScrollRafId);
+        autoScrollRafId = null;
       }
+      lastScrollFrameTime = 0;
       scrollAccumulator = 0;
       updateAutoScrollUI();
     }
@@ -1572,7 +1583,7 @@
         modal.classList.remove("show");
         setTimeout(() => {
           if (!modal.classList.contains("show")) modal.style.display = "none";
-        }, 200);
+        }, 180);
       }
     }
 
@@ -1580,7 +1591,7 @@
       if (!url) return;
       resumeAutoScrollAfterLightbox = isAutoScrolling;
       stopAutoScroll();
-      ignoreManualScrollUntil = Date.now() + 600;
+      ignoreManualScrollUntil = Date.now() + 1200;
 
       const lb = document.getElementById("photo-lightbox");
       const img = document.getElementById("lightbox-img");
@@ -1596,14 +1607,14 @@
     function closePhotoLightbox() {
       const shouldResume = resumeAutoScrollAfterLightbox;
       resumeAutoScrollAfterLightbox = false;
-      ignoreManualScrollUntil = Date.now() + 600;
+      ignoreManualScrollUntil = Date.now() + 1200;
 
       const lb = document.getElementById("photo-lightbox");
       if (lb) {
         lb.classList.remove("show");
         setTimeout(() => {
           if (!lb.classList.contains("show")) lb.style.display = "none";
-        }, 180);
+        }, 160);
       }
 
       if (shouldResume) {
