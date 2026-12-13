@@ -351,7 +351,8 @@
     #photo-lightbox, #rsvp-greeting-modal {
       display: none;
       opacity: 0;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.22s ease;
+      touch-action: manipulation;
     }
     #photo-lightbox.show, #rsvp-greeting-modal.show {
       display: flex;
@@ -359,7 +360,7 @@
     }
     #photo-lightbox img {
       transform: scale(0.92);
-      transition: transform 0.3s ease;
+      transition: transform 0.25s ease;
     }
     #photo-lightbox.show img {
       transform: scale(1);
@@ -966,7 +967,7 @@
       </section>
     </div>
 
-    <!-- ==================== 區塊 6：誠摯邀請 / RSVP（紅框區下調，避開新娘臉部） ==================== -->
+    <!-- ==================== 區塊 6：誠摯邀請 / RSVP ==================== -->
     <div id="section-rsvp" class="relative w-full min-h-[106dvh] flex flex-col justify-between overflow-hidden pt-2 pb-2">
       <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         <img id="rsvp-bg-img" src="" alt="新人幸福合影" loading="eager" decoding="async"
@@ -1009,7 +1010,6 @@
           <div class="w-12 h-[1.5px] bg-[#7A1C24]/70 mx-auto mt-1"></div>
         </div>
 
-        <!-- 紅框區域下調：增加上方留白並微縮卡片內距，讓出更多新娘臉部空間 -->
         <div class="relative flex-1 w-full flex flex-col justify-end pt-20 px-5 pb-1">
           <div class="relative w-[86%] max-w-[330px] mx-auto z-20">
             <svg class="xi-badge-tilt absolute -left-2.5 -top-3.5 w-[42px] h-[42px] opacity-95 z-30"
@@ -1359,7 +1359,6 @@
       updateReadingProgress();
     });
 
-    // 將整頁總捲動距離平均分配在 3 分 12 秒（192 秒）內完成
     function getUniformScrollPerSec(stage) {
       const maxScroll = Math.max(0, stage.scrollHeight - stage.clientHeight);
       if (maxScroll <= 0) return 0;
@@ -1369,14 +1368,15 @@
     function startAutoScroll() {
       const stage = document.getElementById("touch-stage");
       if (!stage) return;
-      stopAutoScroll();
+      if (autoScrollTimer) {
+        clearInterval(autoScrollTimer);
+        autoScrollTimer = null;
+      }
       isAutoScrolling = true;
       scrollAccumulator = 0;
       updateAutoScrollUI();
 
       const tickMs = 40;
-      const pxPerSec = getUniformScrollPerSec(stage);
-      const pxPerTick = (pxPerSec * tickMs) / 1000;
 
       autoScrollTimer = setInterval(() => {
         if (!isAutoScrolling) return;
@@ -1387,8 +1387,8 @@
           stopAutoScroll();
           return;
         }
-        const currentPxPerTick = (getUniformScrollPerSec(stage) * tickMs) / 1000;
-        scrollAccumulator += currentPxPerTick || pxPerTick;
+        const pxPerSec = getUniformScrollPerSec(stage);
+        scrollAccumulator += (pxPerSec * tickMs) / 1000;
         if (scrollAccumulator >= 1) {
           const step = Math.floor(scrollAccumulator);
           stage.scrollTop = Math.min(maxScroll, stage.scrollTop + step);
@@ -1400,8 +1400,11 @@
 
     function stopAutoScroll() {
       isAutoScrolling = false;
-      clearInterval(autoScrollTimer);
-      autoScrollTimer = null;
+      if (autoScrollTimer) {
+        clearInterval(autoScrollTimer);
+        autoScrollTimer = null;
+      }
+      scrollAccumulator = 0;
       updateAutoScrollUI();
     }
 
@@ -1479,6 +1482,7 @@
       const stage = document.getElementById("touch-stage");
       const audio = document.getElementById("bgm-audio");
       if (!env) return;
+      wasScrollingBeforeLightbox = false;
       stopAutoScroll();
       if (stage) stage.scrollTop = 0;
       if (audio) {
@@ -1494,6 +1498,7 @@
     }
 
     function handleNoClick() {
+      wasScrollingBeforeLightbox = false;
       stopAutoScroll();
       noClickCount++;
       const btnYes = document.getElementById("btn-yes");
@@ -1547,6 +1552,7 @@
     }
 
     function handleYesClick() {
+      wasScrollingBeforeLightbox = false;
       stopAutoScroll();
       const modal = document.getElementById("rsvp-greeting-modal");
       if (modal) {
@@ -1561,7 +1567,7 @@
         modal.classList.remove("show");
         setTimeout(() => {
           if (!modal.classList.contains("show")) modal.style.display = "none";
-        }, 250);
+        }, 220);
       }
     }
 
@@ -1582,15 +1588,18 @@
     }
 
     function closePhotoLightbox() {
+      const shouldResume = wasScrollingBeforeLightbox;
+      wasScrollingBeforeLightbox = false;
+
       const lb = document.getElementById("photo-lightbox");
       if (lb) {
         lb.classList.remove("show");
         setTimeout(() => {
           if (!lb.classList.contains("show")) lb.style.display = "none";
-        }, 250);
+        }, 220);
       }
-      if (wasScrollingBeforeLightbox) {
-        wasScrollingBeforeLightbox = false;
+
+      if (shouldResume) {
         startAutoScroll();
       }
     }
